@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <script>try{document.documentElement.setAttribute('data-theme',localStorage.getItem('theme')||'light')}catch(e){}</script>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>خصوماتي SA | خصومات نون وأمازون السعودية</title>
+
+    <!-- PWA -->
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#1f2d3a">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="خصوماتي">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+    <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+    
+    
+    <!-- FontAwesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css?v=17">
+
+    <!-- Firebase -->
+    <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-database-compat.js"></script>
+
+    <!-- Splash (CSS حرج مضمّن ليظهر فوراً قبل تحميل باقي الملفات) -->
+    <style>
+        #splash { position: fixed; inset: 0; z-index: 20000; display: flex; flex-direction: column; align-items: center; justify-content: center;
+                  background: var(--bg-color, #f9f9f9); cursor: pointer; transition: opacity .35s ease; -webkit-tap-highlight-color: transparent; }
+        #splash.hide { opacity: 0; pointer-events: none; }
+        #splash .splash-logo { display: block; animation: splashPulse 1.4s ease-in-out infinite; }
+        #splash .splash-word { position: relative; display: inline-block; padding-top: 4px; }
+        #splash .splash-name { font-size: 48px; font-weight: 900; color: var(--text-color, #111); line-height: 1.2; }
+        #splash .splash-sa { position: absolute; top: -10px; left: -4px; font-size: 17px; font-weight: 900; color: var(--sa-color, #2ecc71); letter-spacing: .5px; }
+        #splash .splash-hint { margin-top: 28px; font-size: 12px; color: var(--text-muted, #888); opacity: 0; animation: splashHint .4s ease 1s forwards; }
+        @keyframes splashPulse { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.12); opacity: .65; } }
+        @keyframes splashHint { to { opacity: 1; } }
+        @media (prefers-reduced-motion: reduce) { #splash .splash-logo { animation: none; } }
+    </style>
+</head>
+<body>
+    <!-- Intro: اسم التطبيق بنبض خفيف، اضغط على الشاشة للتخطي -->
+    <div id="splash" role="presentation">
+        <div class="splash-logo"><span class="splash-word"><span class="splash-name">خصوماتي</span><span class="splash-sa">SA</span></span></div>
+        <div class="splash-hint">اضغط للتخطي</div>
+    </div>
+    <script>
+        (function () {
+            var s = document.getElementById('splash'), done = false;
+            window.hideSplash = function () {
+                if (done) return; done = true;
+                s.classList.add('hide');
+                setTimeout(function () { if (s.parentNode) s.parentNode.removeChild(s); }, 400);
+            };
+            s.addEventListener('click', window.hideSplash);
+            setTimeout(window.hideSplash, 6000); // أمان: لا يعلق إذا تعذر تحميل البيانات
+        })();
+    </script>
+    <!-- Maintenance Overlay -->
+    <div id="maintenanceOverlay" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: var(--bg-color); z-index: 10000; flex-direction: column; justify-content: center; align-items: center; text-align: center; padding: 20px;">
+        <h2 style="font-size: 24px; font-weight: 800; color: var(--text-color); margin-bottom: 20px;">التطبيق متوقف مؤقتاً للصيانة</h2>
+        <div class="logo-wrapper" style="margin: 30px 0; animation: pulse 2s infinite;">
+            <span class="logo-main-text" style="font-size: 40px;">خصوماتي</span>
+            <span class="logo-sa" style="font-size: 20px;">SA</span>
+        </div>
+        <p style="color: var(--text-muted); font-size: 16px; max-width: 400px; line-height: 1.8;">نجري تحديثاً على التطبيق. جرّب مرة ثانية بعد قليل.</p>
+    </div>
+
+    <!-- Background Elements -->
+    <div class="bg-shape bg-shape-1"></div>
+    <div class="bg-shape bg-shape-2"></div>
+
+    <!-- Header -->
+    <header class="main-header glass">
+        <div class="header-top">
+            <div class="hdr-group">
+                <button onclick="openSupportModal()" class="icon-btn" title="تواصل معنا" aria-label="تواصل معنا" style="display: flex; align-items: center; justify-content: center; color: inherit; background: transparent; border: none; cursor: pointer;">
+                    <i class="fa-solid fa-envelope"></i>
+                </button>
+                <button onclick="openNotifications()" class="icon-btn bell-btn" id="bellBtn" title="التنبيهات" aria-label="التنبيهات" style="display: flex; align-items: center; justify-content: center; color: inherit; background: transparent; border: none; cursor: pointer;">
+                    <i class="fa-regular fa-bell"></i>
+                    <span id="bellBadge" class="bell-badge" style="display:none;">0</span>
+                </button>
+            </div>
+            <div class="brand-center" onclick="secretAdminDoor(); backToHome()">
+                <div class="logo-wrapper">
+                    <span class="logo-main-text">خصوماتي</span>
+                    <span class="logo-sa">SA</span>
+                </div>
+                <div class="live-users">
+                    <span class="pulse-dot"></span>
+                    <span id="liveUsersCount">0</span> متصل الآن
+                </div>
+            </div>
+            <button onclick="toggleThemeBottom()" id="themeBtn" class="icon-btn" title="تغيير المظهر"><i class="fa-solid fa-moon" id="themeIcon"></i></button>
+        </div>
+
+        <!-- Smart Search Bar -->
+        <form class="search-container" style="position: relative;" onsubmit="submitSearch(event)">
+            <input type="text" id="searchInput" oninput="handleSmartSearch()" placeholder="ابحث عن منتج، مثل: ايفون أو عطر">
+            <!-- Autocomplete suggestions dropdown -->
+            <div id="searchSuggestions" class="search-suggestions-dropdown"></div>
+        </form>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="content-area">
+        
+        <!-- ================= HOME VIEW ================= -->
+        <div id="homeView" class="view-section active">
+
+
+            <!-- Brands Grid -->
+            <section class="boxes-section" id="brandsSection" style="display:none;">
+                <h2 class="section-title">الماركات (Brands)</h2>
+                <div class="horizontal-scroll-container" id="homeBrandsGrid">
+                    <!-- Populated dynamically by script.js -->
+                </div>
+            </section>
+            
+            <!-- Deals Categories (Horizontal Scroll) -->
+            <section id="dealsSection" style="margin-top: 15px;">
+                <h2 class="section-title">العروض المميزة</h2>
+                <div class="horizontal-scroll-container" id="homeDealsGrid">
+                    <!-- Populated dynamically -->
+                </div>
+            </section>
+            
+            <!-- Stores Grid (Vertical Scroll, 2-3 per row) -->
+            <section class="boxes-section">
+                <h2 class="section-title">المتاجر</h2>
+                <div class="stores-grid-layout" id="homeStoresGrid">
+                    <!-- Populated dynamically by script.js -->
+                </div>
+            </section>
+        </div>
+
+        <!-- ================= STORE CATEGORIES VIEW ================= -->
+        <div id="storeCategoriesView" class="view-section" style="display: none;">
+            <div class="products-header" style="position: relative; flex-direction: row; justify-content: center; align-items: center; min-height: 44px;">
+                <h2 id="storeCategoriesTitle" class="products-title">أقسام المتجر</h2>
+                <button class="back-icon-btn" onclick="backToHome()" style="position: absolute; right: 0; background: none; border: none; font-size: 24px; color: var(--text-color); cursor: pointer;"><i class="fa-solid fa-arrow-right"></i></button>
+            </div>
+            
+            <section class="boxes-section" style="margin-top: 15px;">
+                <div class="categories-grid" id="storeCategoriesGrid">
+                    <div class="box-card-small classic-card" onclick="filterByCategory('الإلكترونيات')" style="--cat-color: #2196F3;">
+                        <div class="box-icon" style="color: #2196F3;"><i class="fa-solid fa-mobile-screen"></i></div>
+                        <h3 class="box-name">الإلكترونيات</h3>
+                    </div>
+
+                    <div class="box-card-small classic-card" onclick="filterByCategory('قيمنق')" style="--cat-color: #9C27B0;">
+                        <div class="box-icon" style="color: #9C27B0;"><i class="fa-solid fa-gamepad"></i></div>
+                        <h3 class="box-name">قيمنق</h3>
+                    </div>
+                    
+                    <div class="box-card-small classic-card" onclick="filterByCategory('قسم الرجال')" style="--cat-color: #795548;">
+                        <div class="box-icon" style="color: #795548;"><i class="fa-solid fa-shirt"></i></div>
+                        <h3 class="box-name">رجالي</h3>
+                    </div>
+
+                    <div class="box-card-small classic-card" onclick="filterByCategory('قسم النساء')" style="--cat-color: #E91E63;">
+                        <div class="box-icon" style="color: #E91E63;"><i class="fa-solid fa-person-dress"></i></div>
+                        <h3 class="box-name">نسائي</h3>
+                    </div>
+
+                    <div class="box-card-small classic-card" onclick="filterByCategory('العناية والجمال')" style="--cat-color: #FF5252;">
+                        <div class="box-icon" style="color: #FF5252;"><i class="fa-solid fa-wand-magic-sparkles"></i></div>
+                        <h3 class="box-name">عناية وتجميل</h3>
+                    </div>
+
+                    <div class="box-card-small classic-card" onclick="filterByCategory('قسم المكاتب')" style="--cat-color: #009688;">
+                        <div class="box-icon" style="color: #009688;"><i class="fa-solid fa-book"></i></div>
+                        <h3 class="box-name">مكاتب</h3>
+                    </div>
+
+                    <div class="box-card-small classic-card" onclick="filterByCategory('قسم الأطفال')" style="--cat-color: #03A9F4;">
+                        <div class="box-icon" style="color: #03A9F4;"><i class="fa-solid fa-child-reaching"></i></div>
+                        <h3 class="box-name">أطفال</h3>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <!-- ================= SUPPORT MODAL ================= -->
+    <div id="supportModal" class="product-modal" onclick="if(event.target===this) closeSupportModal()">
+        <div class="support-sheet" role="dialog" aria-modal="true" aria-labelledby="supportTitle">
+            <div class="support-head">
+                <h3 id="supportTitle">تواصل معنا</h3>
+                <button type="button" class="support-close" onclick="closeSupportModal()" aria-label="إغلاق"><i class="fa-solid fa-times"></i></button>
+            </div>
+
+            <div class="support-body">
+                <div class="support-types" role="tablist" aria-label="نوع الرسالة">
+                    <button type="button" class="stype active" data-type="تقييم" role="tab" onclick="setSupportType('تقييم')"><span class="se"><i class="fa-solid fa-star"></i></span>تقييم</button>
+                    <button type="button" class="stype" data-type="اقتراح" role="tab" onclick="setSupportType('اقتراح')"><span class="se"><i class="fa-solid fa-lightbulb"></i></span>اقتراح</button>
+                    <button type="button" class="stype" data-type="شكوى" role="tab" onclick="setSupportType('شكوى')"><span class="se"><i class="fa-solid fa-triangle-exclamation"></i></span>شكوى</button>
+                    <button type="button" class="stype" data-type="لدعمنا وضمان استمرارنا" role="tab" onclick="setSupportType('لدعمنا وضمان استمرارنا')"><span class="se"><i class="fa-solid fa-heart"></i></span>دعم</button>
+                </div>
+                <input type="hidden" id="supportType" value="تقييم">
+
+                <div id="ratingRow" class="rating-box">
+                    <div class="rating-ask">كيف تقيّم تجربتك مع خصوماتي؟</div>
+                    <div id="starPicker" class="star-picker" role="radiogroup" aria-label="تقييمك للتطبيق">
+                        <button type="button" data-v="1" role="radio" aria-label="نجمة" onclick="setRating(1)">★</button>
+                        <button type="button" data-v="2" role="radio" aria-label="نجمتان" onclick="setRating(2)">★</button>
+                        <button type="button" data-v="3" role="radio" aria-label="3 نجوم" onclick="setRating(3)">★</button>
+                        <button type="button" data-v="4" role="radio" aria-label="4 نجوم" onclick="setRating(4)">★</button>
+                        <button type="button" data-v="5" role="radio" aria-label="5 نجوم" onclick="setRating(5)">★</button>
+                    </div>
+                    <div id="ratingLabel" class="rating-label"></div>
+                </div>
+
+                <div class="support-field">
+                    <label id="supportTextLabel" for="supportText">نص الرسالة</label>
+                    <textarea id="supportText" rows="4" maxlength="1000" placeholder="اكتب رسالتك هنا..." oninput="updateSupportCount()"></textarea>
+                    <span id="supportCount" class="support-count">0 / 1000</span>
+                </div>
+
+                <div class="support-field">
+                    <label for="supportContact">للتواصل معك <small>(اختياري)</small></label>
+                    <input id="supportContact" type="text" maxlength="100" autocomplete="email" placeholder="بريدك الإلكتروني أو رقم جوالك">
+                    <small class="support-hint">نستخدمه للرد عليك فقط ولا نشاركه مع أحد. لو تركته فاضي، يوصلك رد الفريق داخل التطبيق في التنبيهات (أيقونة الجرس).</small>
+                    <!-- فخ للبوتات: المستخدم الحقيقي ما يشوفه -->
+                    <input id="supportWebsite" type="text" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute; left:-9999px; width:1px; height:1px; opacity:0;">
+                </div>
+
+                <p id="supportStatus" role="status" class="support-status"></p>
+            </div>
+
+            <div class="support-foot">
+                <button id="supportSendBtn" type="button" class="support-send" onclick="submitSupportMessage()">إرسال التقييم</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= PRODUCT MODAL ================= -->
+        <!-- ================= ACCOUNT VIEW ================= -->
+        <div id="accountView" class="view-section" style="display: none;">
+            <div class="products-header" style="position: relative; flex-direction: row; justify-content: center; align-items: center; min-height: 44px;">
+                <h2 class="products-title">حسابي</h2>
+                <button class="back-icon-btn" onclick="backToHome()" style="position: absolute; right: 0; background: none; border: none; font-size: 24px; color: var(--text-color); cursor: pointer;" aria-label="رجوع"><i class="fa-solid fa-arrow-right"></i></button>
+            </div>
+
+            <div class="acc-card" id="accEmailCard"></div>
+
+            <button class="acc-card acc-notif" onclick="openNotifications()">
+                <span><i class="fa-regular fa-bell"></i> تنبيهاتي</span><span id="accNotifCount" class="acc-badge"></span><i class="fa-solid fa-chevron-left"></i>
+            </button>
+
+            <h3 class="acc-h">مفضلتي <small id="accFavCount"></small></h3>
+            <div class="grid-layout" id="accFavs"></div>
+
+            <p class="acc-privacy">حسابك اختياري. بياناتك (الإيميل والمفضلة) تُستخدم لإرسال تنبيهات الأسعار والعروض فقط، وتقدر تحذف إيميلك بأي وقت.</p>
+        </div>
+
+        <!-- ================= PRODUCTS VIEW ================= -->
+        <div id="productsView" class="view-section" style="display: none;">
+            
+            <div class="products-header" style="position: relative; flex-direction: row; justify-content: center; align-items: center; min-height: 44px;">
+                <h2 id="productsTitle" class="products-title">جميع العروض</h2>
+                <button class="back-icon-btn" onclick="backToStoreCategories()" style="position: absolute; right: 0; background: none; border: none; font-size: 24px; color: var(--text-color); cursor: pointer;"><i class="fa-solid fa-arrow-right"></i></button>
+            </div>
+            
+            <!-- Inline Subcategories Container -->
+            <div id="inlineSubCategories" class="horizontal-scroll-container" style="display: none; margin-bottom: 20px;"></div>
+
+            <div class="grid-layout" id="cardsContainer">
+                <!-- Products will be injected here -->
+                <div style="grid-column: 1/-1; text-align: center; padding: 50px;">
+                    <div class="loader"></div>
+                    <p>جاري تجميع الصيدات...</p>
+                </div>
+            </div>
+
+        </div>
+
+        <div id="productModal" class="product-modal">
+            <!-- Modal Container -->
+            <div class="modal-content-wrapper">
+                
+                <!-- Scrollable Body (Header, Image, Text) -->
+                <div class="modal-scrollable-body">
+                    <div class="modal-header">
+                        <div class="modal-icon-circle" onclick="closeProductModal()">
+                            <i class="fa-solid fa-arrow-right"></i>
+                        </div>
+                        <div class="modal-icon-circle" onclick="toggleModalFavorite()" id="modalFavBtn">
+                            <i class="fa-regular fa-heart"></i>
+                        </div>
+                    </div>
+                    
+                    <div class="modal-image-area">
+                        <img id="modalImg" src="" alt="صورة المنتج">
+                    </div>
+                    
+                    <div class="modal-info-sheet">
+                        <div class="modal-sheet-header">
+                            <div class="modal-brand-chip" id="modalBrand">ماركة عامة</div>
+                            <div class="modal-rating">
+                                <i class="fa-solid fa-star" style="color:#FFC107;"></i>
+                                <span style="margin:0 5px;" id="modalRating">4.5</span>
+                                <span style="color:var(--text-gray); font-size:12px;">(تقييم)</span>
+                            </div>
+                        </div>
+                        
+                        <div class="modal-name" id="modalName">اسم المنتج</div>
+                        
+                        <div class="modal-desc-title">الوصف</div>
+                        <div class="modal-desc" id="modalDesc">لا يوجد وصف متاح.</div>
+                        <button type="button" class="report-link" onclick="openReportModal()"><i class="fa-regular fa-flag"></i> إبلاغ عن مشكلة في هذا المنتج</button>
+                    </div>
+                </div>
+                
+                <!-- Fixed Bottom Row (Price and Button) -->
+                <div class="modal-bottom-row">
+                    <div class="modal-price-col">
+                        <div class="modal-old-price" id="modalOldPrice"></div>
+                        <div class="modal-new-price" id="modalPrice">0 ريال</div>
+                    </div>
+                    <button class="modal-buy-btn" onclick="openModalUrl()">
+                        اذهب للعرض <i class="fa-solid fa-arrow-up-right-from-square"></i>
+                    </button>
+                </div>
+                
+            </div>
+        </div>
+
+        <!-- ================= NOTIFICATIONS MODAL ================= -->
+        <div id="notifModal" class="product-modal" onclick="if(event.target===this) closeNotifications()">
+            <div class="support-sheet" role="dialog" aria-modal="true" aria-labelledby="notifTitle">
+                <div class="support-head">
+                    <h3 id="notifTitle">التنبيهات</h3>
+                    <div class="notif-tools">
+                        <button type="button" class="notif-all" onclick="markAllNotifRead()">تحديد الكل كمقروء</button>
+                        <button type="button" class="support-close" onclick="closeNotifications()" aria-label="إغلاق"><i class="fa-solid fa-times"></i></button>
+                    </div>
+                </div>
+                <div class="support-body"><div id="notifList"></div></div>
+            </div>
+        </div>
+
+        <!-- ================= REPORT MODAL ================= -->
+        <div id="reportModal" class="product-modal" onclick="if(event.target===this) closeReportModal()">
+            <div class="support-sheet" role="dialog" aria-modal="true" aria-labelledby="reportTitle">
+                <div class="support-head">
+                    <h3 id="reportTitle">إبلاغ عن منتج</h3>
+                    <button type="button" class="support-close" onclick="closeReportModal()" aria-label="إغلاق"><i class="fa-solid fa-times"></i></button>
+                </div>
+                <div class="support-body">
+                    <div class="report-product">
+                        <img id="reportImg" src="" alt="">
+                        <div><b id="reportName"></b><small id="reportStore"></small></div>
+                    </div>
+
+                    <div class="support-field">
+                        <label>وش المشكلة؟ *</label>
+                        <div id="reportReasons" class="report-reasons" role="radiogroup" aria-label="سبب البلاغ">
+                            <button type="button" class="rreason" role="radio" data-r="السعر غير صحيح" onclick="setReportReason(this)">السعر غير صحيح</button>
+                            <button type="button" class="rreason" role="radio" data-r="ليس نفس المنتج" onclick="setReportReason(this)">مو نفس المنتج (الصورة أو الوصف)</button>
+                            <button type="button" class="rreason" role="radio" data-r="الرابط لا يعمل" onclick="setReportReason(this)">الرابط لا يعمل</button>
+                            <button type="button" class="rreason" role="radio" data-r="المنتج غير متوفر" onclick="setReportReason(this)">المنتج غير متوفر</button>
+                            <button type="button" class="rreason" role="radio" data-r="خصم أو عرض وهمي" onclick="setReportReason(this)">الخصم أو العرض وهمي</button>
+                            <button type="button" class="rreason" role="radio" data-r="معلومات خاطئة" onclick="setReportReason(this)">معلومات خاطئة</button>
+                            <button type="button" class="rreason" role="radio" data-r="أخرى" onclick="setReportReason(this)">أخرى</button>
+                        </div>
+                    </div>
+
+                    <div class="support-field">
+                        <label for="reportNote">تفاصيل إضافية <small id="reportNoteHint">(اختياري)</small></label>
+                        <textarea id="reportNote" rows="3" maxlength="300" placeholder="مثال: السعر في المتجر 450 مو 300" oninput="document.getElementById('reportCount').textContent = this.value.length + ' / 300'"></textarea>
+                        <span id="reportCount" class="support-count">0 / 300</span>
+                        <input id="reportWebsite" type="text" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute; left:-9999px; width:1px; height:1px; opacity:0;">
+                    </div>
+                    <p id="reportStatus" role="status" class="support-status"></p>
+                </div>
+                <div class="support-foot">
+                    <button id="reportSendBtn" type="button" class="support-send" onclick="submitReport()">إرسال البلاغ</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ================= BOTTOM NAVIGATION BAR ================= -->
+        <nav class="bottom-nav">
+            <button onclick="backToHome()" class="nav-item active" id="navHome">
+                <i class="fa-solid fa-house"></i>
+                <span>الرئيسية</span>
+            </button>
+            <button onclick="showForYouView()" class="nav-item" id="navForYou">
+                <i class="fa-solid fa-wand-magic-sparkles"></i>
+                <span>لك</span>
+            </button>
+            <button onclick="toggleFavoritesView()" class="nav-item" id="navFav">
+                <i class="fa-solid fa-heart"></i>
+                <span>المفضلة</span>
+            </button>
+            <button onclick="showAccountView()" class="nav-item" id="navAccount" style="display:none;">
+                <i class="fa-solid fa-user"></i>
+                <span>حسابي</span>
+            </button>
+        </nav>
+
+    </main>
+
+    <script src="foryou.js?v=5"></script>
+    <script src="notifications.js?v=3"></script>
+    <script src="account.js?v=4"></script>
+    <script src="script.js?v=31"></script>
+    <script>
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(console.error));
+        }
+    </script>
+</body>
+</html>
