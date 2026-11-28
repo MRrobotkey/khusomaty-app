@@ -422,21 +422,8 @@ function categoriesOf(items) {
     items.forEach(d => { if (d.main_category && !seen.includes(d.main_category)) seen.push(d.main_category); });
     return seen;
 }
-const CAT_STYLES = {
-    'الإلكترونيات': { color: '#2196F3', icon: 'fa-mobile-screen' },
-    'قيمنق': { color: '#9C27B0', icon: 'fa-gamepad' },
-    'قسم الرجال': { color: '#795548', icon: 'fa-shirt' },
-    'قسم النساء': { color: '#E91E63', icon: 'fa-person-dress' },
-    'العناية والجمال': { color: '#FF5252', icon: 'fa-wand-magic-sparkles' },
-    'قسم المكاتب': { color: '#009688', icon: 'fa-book' },
-    'قسم الأطفال': { color: '#03A9F4', icon: 'fa-child-reaching' }
-};
-const CAT_FALLBACK = ['#ff9f43', '#00d2d3', '#5f27cd', '#ff6b6b', '#10ac84'];
 function chipsHtml(cats, active, handler) {
-    return cats.map((c, i) => {
-        const st = CAT_STYLES[c] || { color: CAT_FALLBACK[i % CAT_FALLBACK.length], icon: 'fa-tags' };
-        return `<button type="button" class="tile cat-tile${c === active ? ' selected' : ''}" style="--tile-color:${st.color}" onclick="${handler}(${attr(c)})"><i class="fa-solid ${st.icon}"></i><span>${esc(c)}</span></button>`;
-    }).join('');
+    return cats.map(c => `<button type="button" class="sub-category-chip${c === active ? ' selected' : ''}" onclick="${handler}(${attr(c)})">${esc(c)}</button>`).join('');
 }
 
 function renderHomeCats() {
