@@ -26,6 +26,22 @@ function safeUrl(u) {
     catch (e) { return ''; }
 }
 
+// منتجات روابط الشراكة: بدون سعر ثابت (السعر يتغير، والمعتمد سعر المتجر)
+const NO_PRICE_TEXT = 'شاهد السعر في أمازون';
+const AFFILIATE_PRICE_TTL = 24 * 3600;   // سعر أمازون المُدخل يدوياً يُخفى بعد 24 ساعة (يتغير بسرعة)
+function expireAffiliatePrice(item) {
+    if (item.affiliate && item.price_set_at && (Date.now() / 1000 - Number(item.price_set_at)) > AFFILIATE_PRICE_TTL) {
+        item.no_price = true; item.price_now = ''; item.price_before = ''; item.discount_percentage = 0;
+    }
+    return item;
+}
+// أمازون: لا سعر ولا خصم ولا تقييم إلا من رابطهم أو واجهتهم الرسمية (سياسة البرنامج) - تُزال حتى لو وُجدت في قاعدة البيانات
+function stripAmazonCommerce(item) {
+    item.no_price = true; item.price_now = ''; item.price_before = ''; item.lowest_price = 0;
+    item.discount_percentage = 0; item.disc_percent = 0; item.rating = 0; item.reviews_count = 0;
+    return item;
+}
+const NO_IMG = 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="300" height="300" viewBox="0 0 300 300"><rect width="300" height="300" fill="#eef1f4"/><g fill="none" stroke="#9aa5b1" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"><rect x="85" y="100" width="130" height="100" rx="12"/><circle cx="125" cy="138" r="12"/><path d="M95 190l40-36 30 26 20-16 25 26"/></g></svg>');
 // الخصم: البوتات تخزنه في discount_percentage والمنتجات اليدوية في disc_percent
 function getDisc(item) {
     return parseInt(item.discount_percentage ?? item.disc_percent) || 0;
@@ -71,6 +87,7 @@ async function initApp() {
     
     // بناء المتاجر وعرض المنتجات
     renderHomeStores();
+    selectHomeStore('all');
     renderHomeBrands();
     renderHomeDeals();
     
@@ -188,8 +205,7 @@ function backToStoreCategories() {
         backToHome();
         return;
     }
-    document.getElementById('productsView').style.display = 'none';
-    document.getElementById('storeCategoriesView').style.display = 'block';
+    backToHome();   // التصنيفات صارت في الرئيسية تحت شريط المتاجر
 }
 
 function showProductsView(title) {
@@ -284,7 +300,10 @@ async function fetchAllData() {
                             if (typeof products === 'object') {
                                 Object.keys(products).forEach(id => {
                                     let item = products[id];
-                                    if (item && item.name && item.price_now && !item.isHidden) {
+                                    // أمازون: نعرض فقط ما أُضيف عبر أداة الروابط (source=amazon_links)؛ بيانات البوت القديمة المسحوبة لا تظهر
+                                    if (item && s === 'amazon') item = item.source === 'amazon_links' ? stripAmazonCommerce(item) : null;
+                                    if (item) expireAffiliatePrice(item);
+                                    if (item && item.name && (item.price_now || item.no_price) && !item.isHidden) {
                                         item.store = s;
                                         item.id = id;
                                         item.main_category = categoryKey;
@@ -330,12 +349,12 @@ async function loadStoreData(store) {
 
 // --- 🖼️ بناء الكروت (Cards) ---
 function createCardHTML(item) {
-    const displayPriceNow = item.price_now.toString().replace('ر.س', '⃁');
+    const displayPriceNow = item.price_now ? item.price_now.toString().replace('ر.س', '⃁') : NO_PRICE_TEXT;
     const displayPriceBefore = item.price_before ? item.price_before.toString().replace('ر.س', '⃁') : '';
     const isFav = userFavorites.has(item.id);
     const favClass = isFav ? 'active' : '';
     const favIcon = isFav ? '<i class="fa-solid fa-heart"></i>' : '<i class="fa-regular fa-heart"></i>';
-    const imgUrl = safeUrl(item.image_url) || 'https://via.placeholder.com/150';
+    const imgUrl = safeUrl(item.image_url) || NO_IMG;
     
     let storeBadge = '';
     if (window.appStoresMeta && window.appStoresMeta[item.store]) {
@@ -359,6 +378,7 @@ function createCardHTML(item) {
             </div>
             
             <div class="product-info">
+                ${item.brand && item.brand !== 'ماركة عامة' ? `<div class="card-brand">${esc(item.brand)}</div>` : ''}
                 <div class="product-title">${esc(item.name)}</div>
                 <div class="price-container">
                     <span class="price-now">${esc(displayPriceNow)}</span>
@@ -374,12 +394,36 @@ function createCardHTML(item) {
     `;
 }
 
+// الرئيسية: شريط المتاجر بالأعلى، وتحته تصنيفات المتجر المختار (التي فيها منتجات فعلاً)
+async function selectHomeStore(storeId) {
+    currentStore = storeId;
+    renderHomeStores();
+    let cats = [...defaultGlobalCategories];
+    try {
+        const g = await database.ref('metadata/stores/all/categories').once('value');
+        if (g.exists() && g.val().length > 0) cats = snapMergeUnique(cats, g.val());
+        if (storeId !== 'all') {
+            const s = await database.ref('metadata/stores/' + storeId + '/categories').once('value');
+            if (s.exists() && s.val().length > 0) cats = snapMergeUnique(cats, s.val());
+        }
+    } catch (e) { console.warn('تعذر جلب التصنيفات', e); }
+    if (currentStore !== storeId) return;   // المستخدم اختار متجراً آخر أثناء التحميل
+    appCategories = cats;
+    const shown = cats.filter(c => allDeals.some(d => (storeId === 'all' || d.store === storeId) && d.main_category === c.name));
+    const meta = (window.appStoresMeta || {})[storeId] || {};
+    const title = document.getElementById('homeCatsTitle');
+    if (title) title.innerText = storeId === 'all' ? 'التصنيفات' : 'تصنيفات ' + (meta.label || storeId);
+    const grid = document.getElementById('homeCategoriesGrid');
+    if (shown.length === 0 && grid) { grid.innerHTML = '<div class="empty-cats">لا توجد منتجات في هذا المتجر حالياً.</div>'; return; }
+    renderStoreCategories(shown, 'homeCategoriesGrid');
+}
+
 function renderHomeStores() {
     const grid = document.getElementById('homeStoresGrid');
     if (!grid) return;
     
     let html = `
-        <div class="box-card-small classic-card" onclick="filterByStore('all')">
+        <div class="box-card-small classic-card store-chip${currentStore === 'all' ? ' active' : ''}" onclick="selectHomeStore('all')">
             <div class="box-icon" style="color: #666;"><i class="fa-solid fa-globe"></i></div>
             <h3 class="box-name">الكل</h3>
         </div>
@@ -408,7 +452,7 @@ function renderHomeStores() {
         }
         
         html += `
-            <div class="box-card-small classic-card" onclick="filterByStore(${attr(storeId)})" style="--cat-color: ${color};">
+            <div class="box-card-small classic-card store-chip${currentStore === storeId ? ' active' : ''}" onclick="selectHomeStore(${attr(storeId)})" style="--cat-color: ${color};">
                 <div class="box-icon">${iconHtml}</div>
                 <h3 class="box-name" style="${storeId==='amazon' ? 'margin-top:10px;' : ''}">${esc(safeLabel)}</h3>
             </div>
@@ -422,7 +466,8 @@ function renderHomeBrands() {
     const grid = document.getElementById('homeBrandsGrid');
     const section = document.getElementById('brandsSection');
     if (!grid || !section) return;
-    
+    section.style.display = 'none';   // أزرار الماركات أُزيلت من الرئيسية (الماركة تظهر على الكرت)
+    return;
     const brandKeys = Object.keys(window.appBrandsMeta || {});
     if(brandKeys.length === 0) {
         section.style.display = 'none';
@@ -658,8 +703,8 @@ let defaultGlobalCategories = [
 ];
 
 
-function renderStoreCategories(categories) {
-    const grid = document.getElementById('storeCategoriesGrid');
+function renderStoreCategories(categories, gridId = 'storeCategoriesGrid') {
+    const grid = document.getElementById(gridId);
     if (!grid) return;
     
     grid.innerHTML = '';
@@ -824,14 +869,14 @@ function handleSmartSearch() {
     if (matches.length > 0) {
         suggestionsBox.innerHTML = matches.slice(0, 5).map(m => {
             let imgUrl = safeUrl(m.image_url);
-            if(!imgUrl || imgUrl === 'null' || imgUrl === 'undefined') imgUrl = 'https://via.placeholder.com/150';
+            if(!imgUrl || imgUrl === 'null' || imgUrl === 'undefined') imgUrl = NO_IMG;
             
             return `
                 <div class="suggestion-box" onclick="executeSearch(${attr(m.id)})">
                     <img src="${esc(imgUrl)}" alt="صورة المنتج" class="sug-img">
                     <div class="sug-info">
                         <div class="sug-title">${esc(m.name)}</div>
-                        <div class="sug-price">${esc(m.price_now)} ريال</div>
+                        <div class="sug-price">${m.price_now ? esc(m.price_now) + ' ريال' : esc(NO_PRICE_TEXT)}</div>
                     </div>
                     <i class="fa-solid fa-arrow-left" style="color:var(--text-gray); font-size:14px; margin-right:10px;"></i>
                 </div>
@@ -929,15 +974,16 @@ window.openProductModal = function(item) {
     let img = item.image_url || item.image || '';
     let name = item.name || item.title || 'منتج';
     let brand = item.brand || 'ماركة عامة';
-    let priceStr = (item.price_now || item.price || "0").toString();
+    let priceStr = (item.price_now || item.price || (item.no_price ? NO_PRICE_TEXT : "0")).toString();
     let oldPriceStr = (item.price_before || item.old_price || "0").toString();
     
     let displayPriceNow = priceStr.replace('ر.س', '⃁');
     let displayPriceBefore = oldPriceStr.replace('ر.س', '⃁');
     
     let descRaw = item.description || item.desc || 'لا يوجد وصف متاح لهذا المنتج حالياً.';
+    if (item.affiliate && item.price_now) descRaw += ' (السعر كما في أمازون وقت الإضافة وقد يتغير، والمعتمد السعر في صفحة أمازون عند الشراء.)';
     
-    document.getElementById('modalImg').src = safeUrl(img) || 'https://via.placeholder.com/300';
+    document.getElementById('modalImg').src = safeUrl(img) || NO_IMG;
     document.getElementById('modalName').innerText = name;
     document.getElementById('modalBrand').innerText = brand;
     document.getElementById('modalDesc').innerText = descRaw;

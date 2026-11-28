@@ -785,3 +785,10 @@ input:focus-visible, textarea:focus-visible, select:focus-visible { outline-offs
 /* رابط الخصوصية أسفل الرئيسية */
 .legal-foot { text-align: center; padding: 22px 12px 96px; color: var(--text-muted); font-size: 12px; line-height: 2; }
 .legal-foot a { display: block; color: var(--primary-color); font-weight: 700; font-size: 13px; }
+
+/* ===== الرئيسية: شريط المتاجر + تصنيفات المتجر + ماركة الكرت ===== */
+.stores-bar .store-chip { width: 96px; padding: 12px 8px; }
+.stores-bar .store-chip.active { border-color: var(--cat-color, var(--primary-color)); box-shadow: 0 6px 18px rgba(0,0,0,0.12); transform: translateY(-2px); }
+.stores-bar .store-chip .box-name { font-size: 13px; }
+.card-brand { font-size: 10px; font-weight: 700; color: var(--primary-color); margin: 0 0 3px 0; opacity: .85; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.empty-cats { grid-column: 1 / -1; text-align: center; padding: 24px 10px; opacity: .7; }
