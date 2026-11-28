@@ -333,7 +333,7 @@ async function refreshDealsSilently() {
     if (document.hidden) return;
     try {
         await fetchAllData();
-        if (typeof renderHomeDeals === 'function') renderHomeDeals();
+        if (typeof renderHome === 'function') renderHome();
         const nav = document.getElementById('navForYou');
         if (nav && nav.classList.contains('active') && !document.querySelector('.product-modal.active')) showForYouView();
     } catch (e) { console.warn('refresh failed', e); }

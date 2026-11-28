@@ -86,10 +86,7 @@ async function initApp() {
     await Promise.all([fetchUserData(), loadUserProfile(), fetchAllData()]);
     
     // بناء المتاجر وعرض المنتجات
-    renderHomeStores();
-    selectHomeStore('all');
-    renderHomeBrands();
-    renderHomeDeals();
+    renderHome();
     
     // بدء خوارزمية الإشعارات
     startSmartNotifications();
@@ -215,6 +212,7 @@ function showProductsView(title) {
     document.getElementById('homeView').style.display = 'none';
     document.getElementById('storeCategoriesView').style.display = 'none';
     document.getElementById('productsView').style.display = 'block';
+    const sc = document.getElementById('storeCatsStrip'); if (sc) sc.style.display = 'none';
 }
 
 function toggleFavoritesView() {
@@ -394,146 +392,120 @@ function createCardHTML(item) {
     `;
 }
 
-// الرئيسية: شريط المتاجر بالأعلى، وتحته تصنيفات المتجر المختار (التي فيها منتجات فعلاً)
-async function selectHomeStore(storeId) {
-    currentStore = storeId;
-    renderHomeStores();
-    let cats = [...defaultGlobalCategories];
-    try {
-        const g = await database.ref('metadata/stores/all/categories').once('value');
-        if (g.exists() && g.val().length > 0) cats = snapMergeUnique(cats, g.val());
-        if (storeId !== 'all') {
-            const s = await database.ref('metadata/stores/' + storeId + '/categories').once('value');
-            if (s.exists() && s.val().length > 0) cats = snapMergeUnique(cats, s.val());
-        }
-    } catch (e) { console.warn('تعذر جلب التصنيفات', e); }
-    if (currentStore !== storeId) return;   // المستخدم اختار متجراً آخر أثناء التحميل
-    appCategories = cats;
-    const shown = cats.filter(c => allDeals.some(d => (storeId === 'all' || d.store === storeId) && d.main_category === c.name));
-    const meta = (window.appStoresMeta || {})[storeId] || {};
-    const title = document.getElementById('homeCatsTitle');
-    if (title) title.innerText = storeId === 'all' ? 'التصنيفات' : 'تصنيفات ' + (meta.label || storeId);
-    const grid = document.getElementById('homeCategoriesGrid');
-    if (shown.length === 0 && grid) { grid.innerHTML = '<div class="empty-cats">لا توجد منتجات في هذا المتجر حالياً.</div>'; return; }
-    renderStoreCategories(shown, 'homeCategoriesGrid');
+// ===== الرئيسية: شريط المتاجر + شريط التصنيفات + كل المنتجات =====
+let homeCategory = null;                 // التصنيف المختار بالرئيسية (الضغط عليه مرة ثانية يلغيه)
+let storePageId = null, storePageCat = null;
+
+function storeChipLogo(storeId, label) {
+    if (storeId === 'amazon') return '<span class="chip-logo" style="background:#FF9900;color:#111;"><i class="fa-brands fa-amazon"></i></span>';
+    if (storeId === 'noon') return '<span class="chip-logo" style="background:#FEE000;color:#000;">n</span>';
+    return `<span class="chip-logo">${esc(String(label).charAt(0))}</span>`;
 }
 
 function renderHomeStores() {
     const grid = document.getElementById('homeStoresGrid');
     if (!grid) return;
-    
-    let html = `
-        <div class="box-card-small classic-card store-chip${currentStore === 'all' ? ' active' : ''}" onclick="selectHomeStore('all')">
-            <div class="box-icon" style="color: #666;"><i class="fa-solid fa-globe"></i></div>
-            <h3 class="box-name">الكل</h3>
-        </div>
-    `;
-    
-    Object.keys(window.appStoresMeta).forEach(storeId => {
-        if (storeId === 'all') return; // Skip 'all' since it's hardcoded and only holds metadata
-        
-        const meta = window.appStoresMeta[storeId];
-        if (meta.isHidden) return;
-        
-        let iconHtml = '';
-        let color = '#FF9900'; // Default color
-        const safeLabel = meta.label || storeId;
-        
-        if (storeId === 'amazon') {
-            iconHtml = '<i class="fa-brands fa-amazon" style="font-size: 32px; color: #FF9900;"></i>';
-            color = '#FF9900';
-        } else if (storeId === 'noon') {
-            iconHtml = '<div style="background:#FEE000; border-radius:50%; width:40px; height:40px; display:flex; align-items:center; justify-content:center; color:#000; font-weight:900; font-size:14px;">noon</div>';
-            color = '#FEE000';
-        } else {
-            // Generic icon for custom stores
-            color = '#007bff';
-            iconHtml = `<div style="background:var(--card-bg); border: 2px solid ${color}; border-radius:50%; width:40px; height:40px; display:flex; align-items:center; justify-content:center; color:var(--text-color); font-weight:bold; font-size:18px;">${esc(safeLabel.charAt(0))}</div>`;
-        }
-        
-        html += `
-            <div class="box-card-small classic-card store-chip${currentStore === storeId ? ' active' : ''}" onclick="selectHomeStore(${attr(storeId)})" style="--cat-color: ${color};">
-                <div class="box-icon">${iconHtml}</div>
-                <h3 class="box-name" style="${storeId==='amazon' ? 'margin-top:10px;' : ''}">${esc(safeLabel)}</h3>
-            </div>
-        `;
-    });
-    
-    grid.innerHTML = html;
+    grid.innerHTML = Object.keys(window.appStoresMeta || {})
+        .filter(id => id !== 'all' && !window.appStoresMeta[id].isHidden)
+        .map(id => {
+            const label = window.appStoresMeta[id].label || id;
+            return `<button type="button" class="store-chip" onclick="openStorePage(${attr(id)})">${storeChipLogo(id, label)}<span>${esc(label)}</span></button>`;
+        }).join('');
 }
 
-function renderHomeBrands() {
-    const grid = document.getElementById('homeBrandsGrid');
-    const section = document.getElementById('brandsSection');
-    if (!grid || !section) return;
-    section.style.display = 'none';   // أزرار الماركات أُزيلت من الرئيسية (الماركة تظهر على الكرت)
-    return;
-    const brandKeys = Object.keys(window.appBrandsMeta || {});
-    if(brandKeys.length === 0) {
-        section.style.display = 'none';
-        return;
+function categoriesOf(items) {
+    const seen = [];
+    items.forEach(d => { if (d.main_category && !seen.includes(d.main_category)) seen.push(d.main_category); });
+    return seen;
+}
+function chipsHtml(cats, active, handler) {
+    return cats.map(c => `<button type="button" class="sub-category-chip${c === active ? ' selected' : ''}" onclick="${handler}(${attr(c)})">${esc(c)}</button>`).join('');
+}
+
+function renderHomeCats() {
+    const el = document.getElementById('homeCatsStrip');
+    if (!el) return;
+    const cats = categoriesOf(allDeals);
+    if (homeCategory && !cats.includes(homeCategory)) homeCategory = null;
+    el.innerHTML = chipsHtml(cats, homeCategory, 'toggleHomeCategory');
+}
+function toggleHomeCategory(c) {
+    homeCategory = homeCategory === c ? null : c;
+    renderHomeCats();
+    renderHomeGrid();
+}
+function renderHomeGrid() {
+    const box = document.getElementById('homeCards');
+    if (!box) return;
+    fillCards(box, homeCategory ? allDeals.filter(d => d.main_category === homeCategory) : allDeals);
+}
+function renderHome() { renderHomeStores(); renderHomeCats(); renderHomeGrid(); }
+
+// صفحة المتجر: صفحة مستقلة بمنتجات المتجر وشريط تصنيفاته (حتى لا تثقل الرئيسية)
+function openStorePage(storeId) {
+    isShowingFavorites = false;
+    currentStore = storeId;
+    currentMainCategory = 'all';
+    storePageId = storeId; storePageCat = null;
+    document.getElementById('searchSuggestions').style.display = 'none';
+    const label = ((window.appStoresMeta || {})[storeId] || {}).label || storeId;
+    showProductsView(label);
+    renderInlineSubCategories();   // يخفي فروع التصنيف
+    renderStorePage();
+    window.scrollTo(0, 0);
+}
+function renderStorePage() {
+    const items = allDeals.filter(d => d.store === storePageId);
+    const strip = document.getElementById('storeCatsStrip');
+    const cats = categoriesOf(items);
+    if (storePageCat && !cats.includes(storePageCat)) storePageCat = null;
+    if (strip) {
+        strip.style.display = cats.length > 1 ? 'flex' : 'none';
+        strip.innerHTML = chipsHtml(cats, storePageCat, 'toggleStoreCategory');
     }
-    
-    section.style.display = 'block';
-    let html = '';
-    
-    brandKeys.forEach(brandId => {
-        const meta = window.appBrandsMeta[brandId];
-        html += `
-            <div class="box-card-small classic-card" onclick="filterByBrand(${attr(brandId)})">
-                <div class="box-icon" style="height: 56px; display: flex; align-items: center; justify-content: center; margin-bottom: 10px;">
-                    ${safeUrl(meta.icon)
-                        ? `<img src="${esc(safeUrl(meta.icon))}" style="width: 56px; height: 56px; object-fit: contain;" alt="${esc(meta.label)}">`
-                        : `<div style="font-weight:900; font-size:22px; color:var(--text-color);">${esc(String(meta.label || brandId).charAt(0))}</div>`}
-                </div>
-                <h3 class="box-name">${esc(meta.label)}</h3>
-            </div>
-        `;
-    });
-    
-    grid.innerHTML = html;
+    renderGrid(storePageCat ? items.filter(d => d.main_category === storePageCat) : items);
+}
+function toggleStoreCategory(c) {
+    storePageCat = storePageCat === c ? null : c;
+    renderStorePage();
 }
 
-function renderHomeDeals() {
-    const grid = document.getElementById('homeDealsGrid');
-    const section = document.getElementById('dealsSection');
-    if (!grid || !section) return;
-    
-    const dealKeys = Object.keys(window.appDealsMeta || {});
-    if(dealKeys.length === 0) {
-        section.style.display = 'none';
-        return;
-    }
-    
-    section.style.display = 'block';
-    let html = '';
-    const colors = ['#F44336', '#FFC107', '#4CAF50', '#2196F3', '#9C27B0'];
-    
-    dealKeys.forEach((dealId, index) => {
-        const meta = window.appDealsMeta[dealId];
-        if (meta.isHidden) return; // Skip hidden deals
-        
-        const color = colors[index % colors.length];
-        html += `
-            <div class="box-card-small classic-card"  onclick="filterByDealType(${attr(dealId)})" style="--cat-color: ${color};">
-                <div class="box-icon" style="color: ${color};"><i class="fa-solid fa-gift"></i></div>
-                <h3 class="box-name">${esc(meta.label || dealId)}</h3>
-            </div>
-        `;
-    });
-    
-    grid.innerHTML = html;
+function showDiscount50() {
+    setActiveNav('navDeals50');
+    filterByDealType('50plus');
 }
 
-function renderGrid(items) {
-    const container = document.getElementById('cardsContainer');
-    
+// عرض المنتجات على دفعات (40 كل مرة) حتى لا يثقل التطبيق مع كثرة المنتجات
+function fillCards(container, items) {
+    container._fill = (container._fill || 0) + 1;
+    const token = container._fill;
     if (items.length === 0) {
         container.innerHTML = `<div style="grid-column: 1/-1; text-align: center; padding: 50px;">لا يوجد نتائج لعرضها حالياً.</div>`;
         return;
     }
-    
-    container.innerHTML = items.map(item => createCardHTML(item)).join('');
+    container.innerHTML = '';
+    const PAGE = 40;
+    let shown = 0;
+    const step = () => {
+        if (container._fill !== token) return;
+        const next = items.slice(shown, shown + PAGE);
+        container.insertAdjacentHTML('beforeend', next.map(item => createCardHTML(item)).join(''));
+        shown += next.length;
+        if (shown >= items.length) return;
+        const sentinel = document.createElement('div');
+        sentinel.className = 'cards-sentinel';
+        container.appendChild(sentinel);
+        if (!('IntersectionObserver' in window)) { sentinel.remove(); step(); return; }
+        const io = new IntersectionObserver(es => {
+            if (es.some(e => e.isIntersecting)) { io.disconnect(); sentinel.remove(); step(); }
+        }, { rootMargin: '600px' });
+        io.observe(sentinel);
+    };
+    step();
+}
+
+function renderGrid(items) {
+    fillCards(document.getElementById('cardsContainer'), items);
 }
 
 // --- الفلترة حسب المتاجر وأنواع العروض (Stores & Deal Types) ---
