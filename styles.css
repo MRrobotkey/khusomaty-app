@@ -790,9 +790,15 @@ input:focus-visible, textarea:focus-visible, select:focus-visible { outline-offs
 .home-strip { margin: 4px 0 0; }
 .chip-strip { display: flex; gap: 8px; overflow-x: auto; padding: 4px 2px 10px; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
 .chip-strip::-webkit-scrollbar { display: none; }
-.store-chip { display: inline-flex; align-items: center; gap: 8px; flex: 0 0 auto; padding: 6px 14px 6px 10px; border-radius: 999px; background: var(--card-bg); color: var(--text-color); border: 1px solid var(--card-border); font-family: inherit; font-weight: 800; font-size: 14px; cursor: pointer; transition: .2s; }
-.store-chip:hover { border-color: var(--primary-color); }
-.chip-logo { display: inline-flex; align-items: center; justify-content: center; min-width: 26px; height: 26px; padding: 0 7px; border-radius: 999px; background: var(--primary-soft); color: var(--primary-color); font-weight: 900; font-size: 11px; }
+.tile { flex: 0 0 auto; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; width: 104px; height: 104px; padding: 10px 6px; border-radius: 18px; background: var(--card-bg); color: var(--text-color); border: 2px solid var(--card-border); font-family: inherit; font-weight: 800; font-size: 13px; text-align: center; line-height: 1.25; cursor: pointer; transition: .2s; }
+.tile:hover { border-color: var(--tile-color, var(--primary-color)); transform: translateY(-2px); }
+.store-tile { width: 124px; height: 124px; font-size: 14px; }
+.tile-logo { display: flex; align-items: center; justify-content: center; width: 68px; height: 68px; font-size: 42px; }
+.tile-logo img { max-width: 100%; max-height: 100%; object-fit: contain; }
+.logo-noon { display: flex; align-items: center; justify-content: center; width: 68px; height: 68px; border-radius: 16px; background: #FEE000; color: #000; font-weight: 900; font-size: 20px; }
+.logo-letter { display: flex; align-items: center; justify-content: center; width: 60px; height: 60px; border-radius: 50%; background: var(--primary-soft); color: var(--primary-color); font-weight: 900; font-size: 28px; }
+.cat-tile i { font-size: 30px; color: var(--tile-color); }
+.cat-tile.selected { border-color: var(--tile-color); background: color-mix(in srgb, var(--tile-color) 14%, var(--card-bg)); }
 #storeCatsStrip { margin-bottom: 12px; }
 .card-brand { font-size: 10px; font-weight: 700; color: var(--primary-color); margin: 0 0 3px 0; opacity: .85; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .cards-sentinel { grid-column: 1 / -1; height: 1px; }

@@ -396,10 +396,13 @@ function createCardHTML(item) {
 let homeCategory = null;                 // التصنيف المختار بالرئيسية (الضغط عليه مرة ثانية يلغيه)
 let storePageId = null, storePageCat = null;
 
-function storeChipLogo(storeId, label) {
-    if (storeId === 'amazon') return '<span class="chip-logo" style="background:#FF9900;color:#111;"><i class="fa-brands fa-amazon"></i></span>';
-    if (storeId === 'noon') return '<span class="chip-logo" style="background:#FEE000;color:#000;">n</span>';
-    return `<span class="chip-logo">${esc(String(label).charAt(0))}</span>`;
+// شعار المتجر: صورة من metadata/stores/<id>/logo (أو icon) إن وُجدت، وإلا الشعار الافتراضي
+function storeLogoHtml(storeId, label, meta) {
+    const url = safeUrl(meta && (meta.logo || meta.icon));
+    if (url) return `<img src="${esc(url)}" alt="${esc(label)}" loading="lazy">`;
+    if (storeId === 'amazon') return '<i class="fa-brands fa-amazon" style="color:#FF9900;"></i>';
+    if (storeId === 'noon') return '<span class="logo-noon">noon</span>';
+    return `<span class="logo-letter">${esc(String(label).charAt(0))}</span>`;
 }
 
 function renderHomeStores() {
@@ -408,8 +411,9 @@ function renderHomeStores() {
     grid.innerHTML = Object.keys(window.appStoresMeta || {})
         .filter(id => id !== 'all' && !window.appStoresMeta[id].isHidden)
         .map(id => {
-            const label = window.appStoresMeta[id].label || id;
-            return `<button type="button" class="store-chip" onclick="openStorePage(${attr(id)})">${storeChipLogo(id, label)}<span>${esc(label)}</span></button>`;
+            const meta = window.appStoresMeta[id];
+            const label = meta.label || id;
+            return `<button type="button" class="tile store-tile" onclick="openStorePage(${attr(id)})" aria-label="${esc(label)}"><span class="tile-logo">${storeLogoHtml(id, label, meta)}</span><span>${esc(label)}</span></button>`;
         }).join('');
 }
 
@@ -418,8 +422,21 @@ function categoriesOf(items) {
     items.forEach(d => { if (d.main_category && !seen.includes(d.main_category)) seen.push(d.main_category); });
     return seen;
 }
+const CAT_STYLES = {
+    'الإلكترونيات': { color: '#2196F3', icon: 'fa-mobile-screen' },
+    'قيمنق': { color: '#9C27B0', icon: 'fa-gamepad' },
+    'قسم الرجال': { color: '#795548', icon: 'fa-shirt' },
+    'قسم النساء': { color: '#E91E63', icon: 'fa-person-dress' },
+    'العناية والجمال': { color: '#FF5252', icon: 'fa-wand-magic-sparkles' },
+    'قسم المكاتب': { color: '#009688', icon: 'fa-book' },
+    'قسم الأطفال': { color: '#03A9F4', icon: 'fa-child-reaching' }
+};
+const CAT_FALLBACK = ['#ff9f43', '#00d2d3', '#5f27cd', '#ff6b6b', '#10ac84'];
 function chipsHtml(cats, active, handler) {
-    return cats.map(c => `<button type="button" class="sub-category-chip${c === active ? ' selected' : ''}" onclick="${handler}(${attr(c)})">${esc(c)}</button>`).join('');
+    return cats.map((c, i) => {
+        const st = CAT_STYLES[c] || { color: CAT_FALLBACK[i % CAT_FALLBACK.length], icon: 'fa-tags' };
+        return `<button type="button" class="tile cat-tile${c === active ? ' selected' : ''}" style="--tile-color:${st.color}" onclick="${handler}(${attr(c)})"><i class="fa-solid ${st.icon}"></i><span>${esc(c)}</span></button>`;
+    }).join('');
 }
 
 function renderHomeCats() {
