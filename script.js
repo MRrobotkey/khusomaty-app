@@ -27,7 +27,7 @@ function safeUrl(u) {
 }
 
 // منتجات روابط الشراكة: بدون سعر ثابت (السعر يتغير، والمعتمد سعر المتجر)
-const NO_PRICE_TEXT = 'شاهد السعر في أمازون';
+const NO_PRICE_TEXT = 'اكتشف المنتج في أمازون';
 const AFFILIATE_PRICE_TTL = 24 * 3600;   // سعر أمازون المُدخل يدوياً يُخفى بعد 24 ساعة (يتغير بسرعة)
 function expireAffiliatePrice(item) {
     if (item.affiliate && item.price_set_at && (Date.now() / 1000 - Number(item.price_set_at)) > AFFILIATE_PRICE_TTL) {
@@ -42,6 +42,11 @@ function stripAmazonCommerce(item) {
     return item;
 }
 const NO_IMG = 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="300" height="300" viewBox="0 0 300 300"><rect width="300" height="300" fill="#eef1f4"/><g fill="none" stroke="#9aa5b1" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"><rect x="85" y="100" width="130" height="100" rx="12"/><circle cx="125" cy="138" r="12"/><path d="M95 190l40-36 30 26 20-16 25 26"/></g></svg>');
+// أمازون: لا نعرض صورة المنتج إلا عبر Creators API (رد دعم أمازون 2026-11-30) - أيقونة محايدة بدلها
+const AMZ_IMG = 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="300" height="300" viewBox="0 0 300 300"><rect width="300" height="300" fill="#fff7ec"/><g fill="none" stroke="#e08a1e" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"><path d="M95 120h110l12 110a8 8 0 0 1-8 9H91a8 8 0 0 1-8-9z"/><path d="M122 140v-12a28 28 0 0 1 56 0v12"/></g></svg>');
+function itemImg(item) {
+    return item.store === 'amazon' ? AMZ_IMG : (safeUrl(item.image_url || item.image || '') || NO_IMG);
+}
 // الخصم: البوتات تخزنه في discount_percentage والمنتجات اليدوية في disc_percent
 function getDisc(item) {
     return parseInt(item.discount_percentage ?? item.disc_percent) || 0;
@@ -347,13 +352,13 @@ async function loadStoreData(store) {
 
 // --- 🖼️ بناء الكروت (Cards) ---
 function createCardHTML(item) {
-    const displayPriceNow = item.price_now ? item.price_now.toString().replace('ر.س', '⃁') : NO_PRICE_TEXT;
+    const displayPriceNow = item.price_now ? item.price_now.toString().replace('ر.س', '⃁') : (item.store === 'amazon' ? NO_PRICE_TEXT : '');   // غير أمازون: السعر فاضي = لا يظهر شيء
     const displayPriceBefore = item.price_before ? item.price_before.toString().replace('ر.س', '⃁') : '';
     const isFav = userFavorites.has(item.id);
     const favClass = isFav ? 'active' : '';
     const favIcon = isFav ? '<i class="fa-solid fa-heart"></i>' : '<i class="fa-regular fa-heart"></i>';
-    const imgUrl = safeUrl(item.image_url) || NO_IMG;
-    
+    const imgUrl = itemImg(item);
+
     let storeBadge = '';
     if (window.appStoresMeta && window.appStoresMeta[item.store]) {
         let meta = window.appStoresMeta[item.store];
@@ -379,7 +384,7 @@ function createCardHTML(item) {
                 ${item.brand && item.brand !== 'ماركة عامة' ? `<div class="card-brand">${esc(item.brand)}</div>` : ''}
                 <div class="product-title">${esc(item.name)}</div>
                 <div class="price-container">
-                    <span class="price-now">${esc(displayPriceNow)}</span>
+                    ${displayPriceNow ? `<span class="price-now">${esc(displayPriceNow)}</span>` : ''}
                     ${displayPriceBefore && displayPriceBefore !== "0" && displayPriceBefore !== "0.0" ? `
                         <div style="display:flex; align-items:center; gap:5px;">
                             <span class="price-old">${esc(displayPriceBefore)}</span>
@@ -844,15 +849,14 @@ function handleSmartSearch() {
     
     if (matches.length > 0) {
         suggestionsBox.innerHTML = matches.slice(0, 5).map(m => {
-            let imgUrl = safeUrl(m.image_url);
-            if(!imgUrl || imgUrl === 'null' || imgUrl === 'undefined') imgUrl = NO_IMG;
+            let imgUrl = itemImg(m);
             
             return `
                 <div class="suggestion-box" onclick="executeSearch(${attr(m.id)})">
                     <img src="${esc(imgUrl)}" alt="صورة المنتج" class="sug-img">
                     <div class="sug-info">
                         <div class="sug-title">${esc(m.name)}</div>
-                        <div class="sug-price">${m.price_now ? esc(m.price_now) + ' ريال' : esc(NO_PRICE_TEXT)}</div>
+                        <div class="sug-price">${m.price_now ? esc(m.price_now) + ' ريال' : (m.store === 'amazon' ? esc(NO_PRICE_TEXT) : '')}</div>
                     </div>
                     <i class="fa-solid fa-arrow-left" style="color:var(--text-gray); font-size:14px; margin-right:10px;"></i>
                 </div>
@@ -950,7 +954,7 @@ window.openProductModal = function(item) {
     let img = item.image_url || item.image || '';
     let name = item.name || item.title || 'منتج';
     let brand = item.brand || 'ماركة عامة';
-    let priceStr = (item.price_now || item.price || (item.no_price ? NO_PRICE_TEXT : "0")).toString();
+    let priceStr = (item.price_now || item.price || (item.no_price ? (item.store === 'amazon' ? NO_PRICE_TEXT : '') : "0")).toString();
     let oldPriceStr = (item.price_before || item.old_price || "0").toString();
     
     let displayPriceNow = priceStr.replace('ر.س', '⃁');
@@ -959,7 +963,7 @@ window.openProductModal = function(item) {
     let descRaw = item.description || item.desc || 'لا يوجد وصف متاح لهذا المنتج حالياً.';
     if (item.affiliate && item.price_now) descRaw += ' (السعر كما في أمازون وقت الإضافة وقد يتغير، والمعتمد السعر في صفحة أمازون عند الشراء.)';
     
-    document.getElementById('modalImg').src = safeUrl(img) || NO_IMG;
+    document.getElementById('modalImg').src = itemImg(item);
     document.getElementById('modalName').innerText = name;
     document.getElementById('modalBrand').innerText = brand;
     document.getElementById('modalDesc').innerText = descRaw;
