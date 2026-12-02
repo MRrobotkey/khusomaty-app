@@ -306,7 +306,7 @@ async function fetchAllData() {
                                     // أمازون: نعرض فقط ما أُضيف عبر أداة الروابط (source=amazon_links)؛ بيانات البوت القديمة المسحوبة لا تظهر
                                     if (item && s === 'amazon') item = item.source === 'amazon_links' ? stripAmazonCommerce(item) : null;
                                     if (item) expireAffiliatePrice(item);
-                                    if (item && item.name && (item.price_now || item.no_price) && !item.isHidden) {
+                                    if (item && item.name && (item.price_now || item.no_price) && !item.isHidden && !(Number(item.expires_at) > 0 && Number(item.expires_at) <= Date.now())) {   // العروض المؤقتة المنتهية لا تظهر
                                         item.store = s;
                                         item.id = id;
                                         item.main_category = categoryKey;
