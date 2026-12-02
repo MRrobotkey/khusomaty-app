@@ -1,7 +1,7 @@
 // Service Worker: يخزن هيكل التطبيق فقط. بيانات Firebase دائماً من الشبكة.
-const CACHE = 'khusoomati-v29';
+const CACHE = 'khusoomati-v30';
 const SHELL = [
-  './', './index.html', './privacy.html', './styles.css?v=18', './foryou.js?v=5', './notifications.js?v=3', './account.js?v=4', './script.js?v=33',
+  './', './index.html', './privacy.html', './styles.css?v=23', './foryou.js?v=5', './notifications.js?v=3', './account.js?v=4', './script.js?v=39',
   './manifest.json', './icons/icon-192.png', './icons/icon-512.png'
 ];
 
@@ -35,14 +35,11 @@ self.addEventListener('fetch', e => {
     return;
   }
 
-  // باقي الملفات: من الكاش مع تحديثها بالخلفية
+  // باقي الملفات: الشبكة أولاً (يرى المستخدم آخر نسخة فوراً)، والكاش فقط عند انقطاع الإنترنت
   e.respondWith(
-    caches.match(req).then(cached => {
-      const net = fetch(req).then(res => {
-        if (res.ok) { const copy = res.clone(); caches.open(CACHE).then(c => c.put(req, copy)); }
-        return res;
-      }).catch(() => cached);
-      return cached || net;
-    })
+    fetch(req).then(res => {
+      if (res.ok) { const copy = res.clone(); caches.open(CACHE).then(c => c.put(req, copy)); }
+      return res;
+    }).catch(() => caches.match(req))
   );
 });

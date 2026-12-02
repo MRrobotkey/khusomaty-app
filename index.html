@@ -23,7 +23,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="styles.css?v=22">
+    <link rel="stylesheet" href="styles.css?v=23">
 
     <!-- Firebase -->
     <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-app-compat.js"></script>
@@ -414,10 +414,18 @@
     <script src="foryou.js?v=6"></script>
     <script src="notifications.js?v=3"></script>
     <script src="account.js?v=4"></script>
-    <script src="script.js?v=38"></script>
+    <script src="script.js?v=39"></script>
     <script>
         if ('serviceWorker' in navigator) {
-            window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(console.error));
+            // لو نزلت نسخة جديدة والمستخدم داخل الموقع: يعيد التحميل مرة واحدة تلقائياً بدل ما يضطر يحدّث بنفسه
+            const hadController = !!navigator.serviceWorker.controller;
+            let reloaded = false;
+            navigator.serviceWorker.addEventListener('controllerchange', () => {
+                if (hadController && !reloaded) { reloaded = true; location.reload(); }
+            });
+            window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').then(reg => {
+                document.addEventListener('visibilitychange', () => { if (!document.hidden) reg.update().catch(() => {}); });
+            }).catch(console.error));
         }
     </script>
 </body>
