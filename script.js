@@ -410,9 +410,26 @@ function storeLogoHtml(storeId, label, meta) {
     return `<span class="logo-letter">${esc(String(label).charAt(0))}</span>`;
 }
 
+// سحب بالماوس لليمين/اليسار على الشريط (الجوال يسحب باللمس أصلاً)
+function enableDragScroll(el) {
+    if (!el || el.dataset.drag) return;
+    el.dataset.drag = '1';
+    let down = false, moved = false, startX = 0, startLeft = 0;
+    el.addEventListener('mousedown', e => { down = true; moved = false; startX = e.pageX; startLeft = el.scrollLeft; });
+    window.addEventListener('mousemove', e => {
+        if (!down) return;
+        const dx = e.pageX - startX;
+        if (!moved && Math.abs(dx) > 5) { moved = true; el.classList.add('dragging'); }
+        if (moved) el.scrollLeft = startLeft - dx;
+    });
+    window.addEventListener('mouseup', () => { down = false; el.classList.remove('dragging'); });
+    el.addEventListener('click', e => { if (moved) { e.preventDefault(); e.stopPropagation(); moved = false; } }, true);
+}
+
 function renderHomeStores() {
     const grid = document.getElementById('homeStoresGrid');
     if (!grid) return;
+    enableDragScroll(grid);
     grid.innerHTML = Object.keys(window.appStoresMeta || {})
         .filter(id => id !== 'all' && !window.appStoresMeta[id].isHidden)
         .map(id => {
