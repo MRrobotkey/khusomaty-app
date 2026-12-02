@@ -88,7 +88,7 @@ async function initApp() {
     });
     
     // جلب بيانات المستخدم والعروض بالتوازي (بدل الانتظار واحد بعد الثاني)
-    await Promise.all([fetchUserData(), loadUserProfile(), fetchAllData()]);
+    await Promise.all([fetchUserData(), loadUserProfile(), fetchAllData(), loadCoupons()]);
     
     // بناء المتاجر وعرض المنتجات
     renderHome();
@@ -392,6 +392,7 @@ function createCardHTML(item) {
                         </div>
                     ` : ''}
                 </div>
+                ${couponStripHtml(item)}
             </div>
         </div>
     `;
@@ -1262,3 +1263,47 @@ window.submitReport = async function() {
     });
     enhance();
 })();
+
+
+// ===== كوبون المتجر داخل الكرت: كود + أيقونة نسخ + المدة المتبقية. coupons/<id> من تبويب الكوبونات بالأدمن =====
+let appCoupons = [];
+async function loadCoupons() {
+    try {
+        const snap = await database.ref('coupons').once('value');
+        appCoupons = Object.entries(snap.val() || {}).map(([id, c]) => Object.assign({ id }, c))
+            .filter(c => c && c.code && c.store && !c.isHidden)
+            .sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
+    } catch (e) { appCoupons = []; }
+}
+// أحدث كوبون ساري لمتجر المنتج. أمازون مستبعد (سياستهم تمنع عرض الخصومات). يُفحص الانتهاء عند كل رسم للكرت
+function couponFor(item) {
+    if (!item || item.store === 'amazon') return null;
+    const now = Date.now();
+    return appCoupons.find(c => c.store === item.store && Number(c.expires_at) > now) || null;
+}
+function couponLeftText(c) {
+    const h = Math.max(1, Math.ceil((Number(c.expires_at) - Date.now()) / 3600000));
+    return h < 24 ? 'ينتهي خلال ' + h + ' ساعة' : 'ينتهي خلال ' + Math.ceil(h / 24) + ' يوم';
+}
+function couponStripHtml(item) {
+    const c = couponFor(item);
+    if (!c) return '';
+    return `<div class="card-coupon" onclick="event.stopPropagation()" onkeydown="event.stopPropagation()">
+        <div class="cpn-head"><i class="fa-solid fa-ticket cpn-ico" aria-hidden="true"></i>${c.note ? `<span class="cpn-note">${esc(c.note)}</span>` : ''}<small class="cpn-left">${esc(couponLeftText(c))}</small></div>
+        <div class="cpn-row"><code dir="ltr">${esc(c.code)}</code>
+        <button type="button" class="cpn-copy" aria-label="نسخ كود الخصم" title="نسخ الكود" onclick="copyCoupon(event, ${attr(c.id)}, this)"><i class="fa-regular fa-copy"></i></button></div>
+    </div>`;
+}
+function copyCoupon(ev, id, btn) {
+    ev.stopPropagation();
+    const c = appCoupons.find(x => x.id === id);
+    if (!c) return;
+    const done = () => { btn.innerHTML = '<i class="fa-solid fa-check"></i>'; btn.classList.add('copied'); setTimeout(() => { btn.innerHTML = '<i class="fa-regular fa-copy"></i>'; btn.classList.remove('copied'); }, 1600); };
+    const fallback = () => {
+        const ta = document.createElement('textarea'); ta.value = c.code; ta.style.position = 'fixed'; ta.style.opacity = '0';
+        document.body.appendChild(ta); ta.select();
+        try { document.execCommand('copy'); done(); } catch (e) { /* يقدر ينسخه يدوياً من الكرت */ }
+        ta.remove();
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(c.code).then(done, fallback); else fallback();
+}
