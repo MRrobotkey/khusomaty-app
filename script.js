@@ -393,6 +393,7 @@ function createCardHTML(item) {
             <div class="product-info">
                 ${item.brand && item.brand !== 'ماركة عامة' ? `<div class="card-brand">${esc(item.brand)}</div>` : ''}
                 <div class="product-title">${esc(item.name)}</div>
+                ${Number(item.rating) > 0 ? `<div class="card-rating" aria-label="التقييم ${esc(Number(item.rating).toFixed(1))}"><i class="fa-solid fa-star"></i> ${esc(Number(item.rating).toFixed(1))}${Number(item.reviews_count) > 0 ? ` <span>(${esc(fmtCount(item.reviews_count))})</span>` : ''}</div>` : ''}
                 <div class="price-container">
                     ${displayPriceNow ? `<span class="price-now">${esc(displayPriceNow)}</span>` : ''}
                     ${displayPriceBefore && displayPriceBefore !== "0" && displayPriceBefore !== "0.0" ? `
@@ -516,10 +517,27 @@ function toggleHomeCategory(c) {
     renderHomeDeals();
     renderHomeGrid();
 }
+// الرئيسية بدون تصنيف: نوزّع المنتجات بالتناوب بين المتاجر (منتج من كل متجر بالدور) حتى ما يسيطر متجر، ونطبق سقف homeLimit
+// (اختياري لكل متجر من metadata/stores/<id>/homeLimit). صفحة المتجر وفلتر التصنيف يعرضون كل شي.
+function fmtCount(n) { n = Number(n) || 0; return n >= 1000 ? (n / 1000).toFixed(n >= 10000 ? 0 : 1).replace(/\.0$/, '') + 'k' : String(n); }
+function mixByStore(items) {
+    const meta = window.appStoresMeta || {}, groups = new Map(), taken = {};
+    items.forEach(d => { if (!groups.has(d.store)) groups.set(d.store, []); groups.get(d.store).push(d); });
+    const out = [];
+    let added = true;
+    for (let round = 0; added; round++) {
+        added = false;
+        for (const [store, list] of groups) {
+            const cap = Number((meta[store] || {}).homeLimit) || Infinity;
+            if (round < list.length && (taken[store] || 0) < cap) { out.push(list[round]); taken[store] = (taken[store] || 0) + 1; added = true; }
+        }
+    }
+    return out;
+}
 function renderHomeGrid() {
     const box = document.getElementById('homeCards');
     if (!box) return;
-    fillCards(box, homeCategory ? allDeals.filter(d => d.main_category === homeCategory) : allDeals);
+    fillCards(box, homeCategory ? allDeals.filter(d => d.main_category === homeCategory) : mixByStore(allDeals));
 }
 function renderHome() { renderHomeStores(); renderHomeCats(); renderHomeBanners(); renderHomeDeals(); renderHomeGrid(); }
 
