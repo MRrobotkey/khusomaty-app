@@ -938,7 +938,7 @@ function handleSmartSearch() {
         return;
     }
 
-    const matches = allDeals.filter(d => (d.name && d.name.toLowerCase().includes(input)));
+    const matches = searchDeals(input);
     
     if (matches.length > 0) {
         suggestionsBox.innerHTML = matches.slice(0, 5).map(m => {
@@ -969,7 +969,7 @@ function submitSearch(event) {
     suggestionsBox.style.display = 'none';
     if (input.length < 2) return;
     
-    const matches = allDeals.filter(d => (d.name && d.name.toLowerCase().includes(input)));
+    const matches = searchDeals(input);
     fyOnSearch(input);
     
     isShowingFavorites = false;
@@ -1385,4 +1385,92 @@ function copyCoupon(ev, id, btn) {
         ta.remove();
     };
     if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(c.code).then(done, fallback); else fallback();
+}
+
+
+// ===== البحث الذكي: يتجاوز الهمزات والمد والتشكيل والتاء المربوطة، ويفهم المرادفات (جوال/هاتف/موبايل، ايفون/iphone)،
+// ويبحث بالاسم والماركة والتصنيف والوصف، ويتسامح مع الخطأ الإملائي البسيط. كل كلمة بالاستعلام لازم تتطابق (وإلا يرجع لنتائج جزئية) =====
+function normSearch(s) {
+    return String(s || '').toLowerCase()
+        .replace(/[\u064B-\u065F\u0670\u0640]/g, '')
+        .replace(/[أإآٱ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه').replace(/ؤ/g, 'و').replace(/ئ/g, 'ي')
+        .replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d))
+        .replace(/[^a-z0-9\u0600-\u06FF]+/g, ' ').trim();
+}
+function stemSearch(w) {
+    w = w.replace(/^(وال|بال|كال|فال|لل)(?=.{3})/, m => m === 'لل' ? '' : '');
+    if (w.length > 4 && w.startsWith('ال')) w = w.slice(2);
+    if (w.length > 4 && /(ات|ون|ين)$/.test(w)) w = w.slice(0, -2);
+    else if (w.length > 3 && /[ه]$/.test(w)) w = w.slice(0, -1);
+    return w;
+}
+const SEARCH_SYN = [
+    'ايفون iphone', 'ابل apple', 'سامسونج سامسونك samsung جالكسي galaxy', 'جوال جوالات هاتف هواتف موبايل تلفون phone smartphone mobile',
+    'سماعه سماعات headphone headphones earbuds earphones earphone buds ايربودز', 'ايربودز airpods', 'لابتوب لابتوبات laptop notebook', 'كمبيوتر حاسب حاسوب pc computer',
+    'شاشه شاشات monitor display', 'تلفزيون تلفاز tv television', 'سوني sony', 'بلايستيشن بلاي ستيشن playstation ps5 ps4 ps', 'اكس بوكس اكسبوكس xbox',
+    'نينتندو nintendo سويتش switch', 'قهوه كوفي coffee اسبريسو اكسبريسو espresso', 'ماكينه مكينه machine maker', 'مطحنه طاحونه grinder',
+    'كرسي كراسي chair', 'مكتب مكاتب desk office', 'عطر عطور perfume fragrance parfum', 'سبلاش mist splash', 'كاميرا كاميرات camera cam',
+    'مكنسه مكانس vacuum', 'ساعه ساعات watch smartwatch', 'باور power', 'بانك bank', 'شاحن chargers charger', 'راوتر router', 'واي وايفاي wifi',
+    'طابعه طابعات printer', 'العاب لعبه games game gaming قيمنق', 'ماوس فاره فارة mouse', 'كنترول كونترول تحكم controller gamepad جويستك joystick', 'كيبورد keyboard مفاتيح', 'انكر anker', 'هواوي huawei',
+    'شاومي xiaomi ريدمي redmi', 'لوجيتك logitech', 'لينوفو lenovo', 'ديل dell', 'اسوس ايسوس asus', 'كورسير corsair', 'فيليبس philips', 'لوريال loreal',
+    'نيفيا nivea', 'غارنيير جارنير garnier', 'ليغو ليجو lego', 'روبوروك roborock', 'جوجل قوقل google بيكسل pixel', 'مطبخ مطابخ kitchen',
+    'تخييم كشته camping', 'مناديل tissue', 'غساله washer washing', 'ثلاجه fridge refrigerator', 'مكيف ac', 'ريجين مينوكسيديل rogaine'
+].map(g => g.split(' ').map(t => normSearch(t)).filter(Boolean));
+const SEARCH_SYN_MAP = {};
+SEARCH_SYN.forEach(g => g.forEach(t => { (SEARCH_SYN_MAP[t] = SEARCH_SYN_MAP[t] || new Set()); g.forEach(x => SEARCH_SYN_MAP[t].add(x)); }));
+function searchVariants(tok) {
+    const out = new Set([tok, stemSearch(tok)]);
+    [tok, stemSearch(tok)].forEach(t => { if (SEARCH_SYN_MAP[t]) SEARCH_SYN_MAP[t].forEach(x => out.add(x)); });
+    return [...out].filter(Boolean);
+}
+function editOne(a, b) {   // مسافة تحرير ≤ 1
+    if (a === b) return true;
+    if (Math.abs(a.length - b.length) > 1) return false;
+    let i = 0, j = 0, d = 0;
+    while (i < a.length && j < b.length) {
+        if (a[i] === b[j]) { i++; j++; continue; }
+        if (++d > 1) return false;
+        if (a.length > b.length) i++; else if (a.length < b.length) j++; else { i++; j++; }
+    }
+    return d + (a.length - i) + (b.length - j) <= 1;
+}
+function searchDoc(d) {
+    if (d._sd && d._sdn === d.name) return d._sd;
+    const f = (t) => normSearch(t), words = (t) => f(t).split(' ').filter(Boolean);
+    const strong = [d.name || d.title, d.brand && d.brand !== 'ماركة عامة' ? d.brand : ''].join(' ');
+    const cat = [d.main_category, d.sub_category].join(' ');
+    d._sdn = d.name;
+    d._sd = { strong: f(strong), cat: f(cat), desc: f(d.description || ''), sw: words(strong).map(stemSearch), cw: words(cat).map(stemSearch) };
+    return d._sd;
+}
+function scoreToken(doc, variants) {
+    let best = 0;
+    for (const v of variants) {
+        const short = v.length < 3;
+        const esc = v.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        const re = new RegExp('(^| )[وبلكفس]?' + esc);   // بداية كلمة (مع حرف جر/عطف اختياري: بالعطر، للجوال)
+        if (doc.sw.includes(v)) best = Math.max(best, 10);
+        else if (!short && re.test(doc.strong)) best = Math.max(best, 8);
+        if (doc.cw.includes(v)) best = Math.max(best, 6);
+        else if (!short && re.test(doc.cat)) best = Math.max(best, 5);
+        if (v.length >= 4 && re.test(doc.desc)) best = Math.max(best, 2);
+        if (best < 4 && v.length >= 4) {   // خطأ إملائي بسيط
+            if (doc.sw.some(w => editOne(v, w)) || doc.cw.some(w => editOne(v, w))) best = Math.max(best, 3);
+        }
+    }
+    return best;
+}
+function searchDeals(query) {
+    const toks = normSearch(query).split(' ').filter(Boolean);
+    if (!toks.length) return [];
+    const vars = toks.map(searchVariants);
+    const scored = allDeals.map((d, idx) => {
+        const doc = searchDoc(d);
+        const s = vars.map(v => scoreToken(doc, v));
+        return { d, idx, hit: s.filter(x => x > 0).length, total: s.reduce((a, b) => a + b, 0), min: Math.min(...s) };
+    });
+    let res = scored.filter(x => x.hit === toks.length);
+    if (!res.length && toks.length > 1) res = scored.filter(x => x.hit >= Math.ceil(toks.length / 2));   // لو ما طابق الكل: النتائج الجزئية
+    if (res.some(x => x.min >= 5)) res = res.filter(x => x.min >= 5);   // وجود تطابق قوي (اسم/ماركة/تصنيف): نستبعد التطابقات الضعيفة (من الوصف فقط)
+    return res.sort((a, b) => b.hit - a.hit || b.total - a.total || a.idx - b.idx).map(x => x.d);
 }
