@@ -1194,6 +1194,24 @@ window.secretAdminDoor = function() {
     }
 };
 
+// الضغط على الشعار: يرجّعك للرئيسية ويحدّث التطبيق لآخر نسخة (بدون ما تقفله وتفتحه). التأخير القصير يخلي ضغطات الباب السري (5 ضغطات) تشتغل
+let brandRefreshTimer = null;
+window.brandTap = function() {
+    secretAdminDoor();
+    backToHome();
+    clearTimeout(brandRefreshTimer);
+    brandRefreshTimer = setTimeout(hardRefresh, 700);
+};
+async function hardRefresh() {
+    document.body.style.transition = 'opacity .2s'; document.body.style.opacity = '.45';
+    try {
+        if ('serviceWorker' in navigator) (await navigator.serviceWorker.getRegistrations()).forEach(r => r.unregister());
+        if (window.caches) await Promise.all((await caches.keys()).map(k => caches.delete(k)));
+    } catch (e) { /* نكمل التحديث حتى لو تعذر مسح الكاش */ }
+    location.replace(location.pathname + '?r=' + Date.now());
+}
+if (/[?&]r=\d+/.test(location.search)) history.replaceState(null, '', location.pathname);
+
 // --- 💬 Support Messages ---
 const RATING_LABELS = ['', 'سيء جداً', 'سيء', 'مقبول', 'جيد', 'ممتاز'];
 let supportRating = 0;
