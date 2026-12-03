@@ -44,8 +44,28 @@ function stripAmazonCommerce(item) {
 const NO_IMG = 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="300" height="300" viewBox="0 0 300 300"><rect width="300" height="300" fill="#eef1f4"/><g fill="none" stroke="#9aa5b1" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"><rect x="85" y="100" width="130" height="100" rx="12"/><circle cx="125" cy="138" r="12"/><path d="M95 190l40-36 30 26 20-16 25 26"/></g></svg>');
 // أمازون: لا نعرض صورة المنتج إلا عبر Creators API (رد دعم أمازون 2026-11-30) - أيقونة محايدة بدلها
 const AMZ_IMG = 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="300" height="300" viewBox="0 0 300 300"><rect width="300" height="300" fill="#fff7ec"/><g fill="none" stroke="#e08a1e" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"><path d="M95 120h110l12 110a8 8 0 0 1-8 9H91a8 8 0 0 1-8-9z"/><path d="M122 140v-12a28 28 0 0 1 56 0v12"/></g></svg>');
+// إخفاء صور المنتجات: متجر (metadata/stores/<id>/hideImages) أو قسم رئيسي من القائمة، ونعرض شعار المتجر (أو اسمه) بدل الصورة
+const HIDE_IMG_CATEGORIES = ['قسم النساء'];
+function imageHidden(item) {
+    const m = (window.appStoresMeta || {})[item.store] || {};
+    return !!m.hideImages || HIDE_IMG_CATEGORIES.includes(item.main_category);
+}
+const _storeImgCache = {};
+function storeImg(storeId) {
+    const m = (window.appStoresMeta || {})[storeId] || {};
+    const logo = safeUrl(m.logo || m.icon || '');
+    if (logo) return logo;
+    const label = String(m.label || storeId || '').slice(0, 14);
+    if (!_storeImgCache[label]) {
+        const esc2 = label.replace(/[<>&"]/g, '');
+        _storeImgCache[label] = 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="300" height="300" viewBox="0 0 300 300"><rect width="300" height="300" fill="#f1efff"/><circle cx="150" cy="150" r="92" fill="#ffffff" stroke="#d9d4ff" stroke-width="4"/><text x="150" y="168" text-anchor="middle" font-family="Tahoma,Arial,sans-serif" font-size="' + (esc2.length > 8 ? 30 : 40) + '" font-weight="800" fill="#6c5ce7">' + esc2 + '</text></svg>');
+    }
+    return _storeImgCache[label];
+}
 function itemImg(item) {
-    return item.store === 'amazon' ? AMZ_IMG : (safeUrl(item.image_url || item.image || '') || NO_IMG);
+    if (item.store === 'amazon') return AMZ_IMG;
+    if (imageHidden(item)) return storeImg(item.store);
+    return safeUrl(item.image_url || item.image || '') || NO_IMG;
 }
 // الخصم: البوتات تخزنه في discount_percentage والمنتجات اليدوية في disc_percent
 function getDisc(item) {
