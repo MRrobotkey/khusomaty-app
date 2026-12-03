@@ -98,7 +98,7 @@ async function initApp() {
     });
     
     // جلب بيانات المستخدم والعروض بالتوازي (بدل الانتظار واحد بعد الثاني)
-    await Promise.all([fetchUserData(), loadUserProfile(), fetchAllData(), loadCoupons()]);
+    await Promise.all([fetchUserData(), loadUserProfile(), fetchAllData(), loadCoupons(), loadBanners()]);
     
     // بناء المتاجر وعرض المنتجات
     renderHome();
@@ -512,6 +512,7 @@ function renderHomeCats() {
 function toggleHomeCategory(c) {
     homeCategory = homeCategory === c ? null : c;
     renderHomeCats();
+    renderHomeBanners();
     renderHomeDeals();
     renderHomeGrid();
 }
@@ -520,7 +521,7 @@ function renderHomeGrid() {
     if (!box) return;
     fillCards(box, homeCategory ? allDeals.filter(d => d.main_category === homeCategory) : allDeals);
 }
-function renderHome() { renderHomeStores(); renderHomeCats(); renderHomeDeals(); renderHomeGrid(); }
+function renderHome() { renderHomeStores(); renderHomeCats(); renderHomeBanners(); renderHomeDeals(); renderHomeGrid(); }
 
 // صفحة المتجر: صفحة مستقلة بمنتجات المتجر وشريط تصنيفاته (حتى لا تثقل الرئيسية)
 function openStorePage(storeId) {
@@ -1473,4 +1474,23 @@ function searchDeals(query) {
     if (!res.length && toks.length > 1) res = scored.filter(x => x.hit >= Math.ceil(toks.length / 2));   // لو ما طابق الكل: النتائج الجزئية
     if (res.some(x => x.min >= 5)) res = res.filter(x => x.min >= 5);   // وجود تطابق قوي (اسم/ماركة/تصنيف): نستبعد التطابقات الضعيفة (من الوصف فقط)
     return res.sort((a, b) => b.hit - a.hit || b.total - a.total || a.idx - b.idx).map(x => x.d);
+}
+
+
+// ===== بنرات المتاجر (من برامج الشراكة): banners/<id> = {store,title,image,link,w,h,isHidden,expires_at}. تظهر شريطاً بالرئيسية =====
+let appBanners = [];
+async function loadBanners() {
+    try {
+        const snap = await database.ref('banners').once('value');
+        appBanners = Object.entries(snap.val() || {}).map(([id, b]) => Object.assign({ id }, b))
+            .filter(b => b && b.image && b.link && !b.isHidden && !(Number(b.expires_at) > 0 && Number(b.expires_at) <= Date.now()))
+            .sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
+    } catch (e) { appBanners = []; }
+}
+function renderHomeBanners() {
+    const box = document.getElementById('homeBanners');
+    if (!box) return;
+    const list = homeCategory ? [] : appBanners.filter(b => safeUrl(b.image) && safeUrl(b.link));
+    box.innerHTML = list.length ? `<div class="chip-strip banner-row">${list.map(b => `<a class="banner-card" href="${esc(safeUrl(b.link))}" target="_blank" rel="noopener noreferrer sponsored" aria-label="${esc(b.title || 'عرض')}" style="aspect-ratio:${Number(b.w) > 0 && Number(b.h) > 0 ? b.w + '/' + b.h : '1200/628'}"><img src="${esc(safeUrl(b.image))}" alt="${esc(b.title || '')}" loading="lazy" draggable="false"></a>`).join('')}</div>` : '';
+    box.querySelectorAll('.banner-row').forEach(el => { enableDragScroll(el); addScrollArrows(el); });
 }
