@@ -62,13 +62,23 @@ let currentMainCategory = 'all';
 let activeSubCategories = new Set();
 
 let appCategories = [
-    { name: 'الإلكترونيات', subsList: ['الكل', 'باور بانك', 'تلفزيونات', 'جوالات وملحقاته', 'راوترات ومقويات شبكة', 'كاميرات وعدسات', 'لابتوبات', 'لابتوبات قيمنق', 'ملحقات إلكترونية'] },
-    { name: 'قيمنق', subsList: ['الكل', 'أجهزة الكونسول', 'ألعاب فيديو', 'كراسي وطاولات', 'ملحقات قيمنق'] },
-    { name: 'قسم الرجال', subsList: ['الكل', 'عطور رجالية', 'ملابس وإكسسوارات'] },
-    { name: 'قسم النساء', subsList: ['الكل', 'مجوهرات وساعات', 'ملابس وحقائب'] },
-    { name: 'العناية والجمال', subsList: ['الكل', 'عطور نسائية'] },
-    { name: 'قسم المكاتب', subsList: ['الكل', 'أثاث مكتببي', 'قرطاسية وأدوات'] },
-    { name: 'قسم الأطفال', subsList: ['الكل', 'ألعاب أطفال'] }
+    { name: 'الإلكترونيات', subsList: ['الكل', 'جوالات وملحقاته', 'باور بانك', 'راوترات ومقويات شبكة', 'كاميرات وعدسات', 'تلفزيونات', 'ملحقات إلكترونية', 'لابتوبات', 'لابتوبات قيمنق'] },
+    { name: 'قيمنق', subsList: ['الكل', 'أجهزة الكونسول', 'ملحقات قيمنق', 'شاشات قيمنق', 'ألعاب فيديو', 'لابتوبات قيمنق'] },
+    { name: 'البي سي', subsList: ['الكل', 'قطع الكمبيوتر', 'ملحقات الكمبيوتر'] },
+    { name: 'كراسي ومكاتب', subsList: ['الكل', 'كراسي مكتب', 'كراسي قيمنق', 'مكاتب وطاولات'] },
+    { name: 'كاميرات مراقبة', subsList: ['الكل', 'كاميرات منزلية', 'كاميرات خارجية', 'ملحقات المراقبة'] },
+    { name: 'طابعات ثلاثية الأبعاد', subsList: ['الكل', 'طابعات', 'خيوط وراتنج', 'أدوات وملحقات'] },
+    { name: 'القهوة', subsList: ['الكل', 'مكائن القهوة', 'مطاحن القهوة', 'عدة وإكسسوارات القهوة'] },
+    { name: 'الساعات واللياقة', subsList: ['الكل', 'ساعات ذكية', 'أجهزة لياقة'] },
+    { name: 'التخييم والرحلات', subsList: ['الكل', 'معدات تخييم', 'إضاءة وطاقة'] },
+    { name: 'قسم الرجال', subsList: ['الكل', 'مستلزمات رجالية', 'عطور رجالية', 'ملابس وإكسسوارات'] },
+    { name: 'قسم النساء', subsList: ['الكل', 'ملابس وحقائب', 'مجوهرات وساعات'] },
+    { name: 'العناية والجمال', subsList: ['الكل', 'عطور نسائية', 'أجهزة تجميل وشعر', 'مكياج وعناية', 'العناية بالفم والأسنان'] },
+    { name: 'المطابخ', subsList: ['الكل', 'أجهزة تحضير الطعام', 'أدوات ومستلزمات'] },
+    { name: 'أدوات المنزل', subsList: ['الكل', 'منظفات', 'أدوات تنظيف وترتيب', 'أدوات منزلية'] },
+    { name: 'قسم المكاتب', subsList: ['الكل', 'أجهزة مكتبية', 'قرطاسية وأدوات'] },
+    { name: 'قسم الديكورات', subsList: ['الكل', 'إضاءة ذكية وليدات', 'تحف ولوحات', 'مفروشات ومعطرات'] },
+    { name: 'قسم الأطفال', subsList: ['الكل', 'ملابس ومواليد', 'شنط وإكسسوارات', 'ألعاب أطفال', 'مستلزمات العناية', 'عربات وكراسي'] }
 ];
 
 // تهيئة النظام
@@ -392,7 +402,6 @@ function createCardHTML(item) {
                         </div>
                     ` : ''}
                 </div>
-                ${couponStripHtml(item)}
             </div>
         </div>
     `;
@@ -427,6 +436,48 @@ function enableDragScroll(el) {
     el.addEventListener('click', e => { if (moved) { e.preventDefault(); e.stopPropagation(); moved = false; } }, true);
 }
 
+// أسهم تدل على وجود المزيد داخل الشريط (تختفي إذا ما بقي شيء)
+function addScrollArrows(el) {
+    if (!el) return;
+    if (!el._arrows) {
+        const wrap = document.createElement('div');
+        wrap.className = 'scroll-wrap';
+        el.parentNode.insertBefore(wrap, el);
+        wrap.appendChild(el);
+        const make = (cls, icon, dir, label) => {
+            const b = document.createElement('button');
+            b.type = 'button'; b.className = 'scroll-arrow ' + cls; b.setAttribute('aria-label', label);
+            b.innerHTML = `<i class="fa-solid ${icon}"></i>`;
+            b.onclick = () => el.scrollBy({ left: dir * el.clientWidth * 0.7, behavior: 'smooth' });
+            wrap.appendChild(b);
+            return b;
+        };
+        const more = make('more', 'fa-chevron-left', -1, 'المزيد');     // الواجهة RTL: المزيد جهة اليسار
+        const back = make('back', 'fa-chevron-right', 1, 'السابق');
+        el._arrows = () => {
+            const max = el.scrollWidth - el.clientWidth, pos = Math.abs(el.scrollLeft);
+            more.classList.toggle('show', max > 4 && pos < max - 4);
+            back.classList.toggle('show', max > 4 && pos > 4);
+        };
+        el.addEventListener('scroll', el._arrows, { passive: true });
+        window.addEventListener('resize', el._arrows);
+    }
+    requestAnimationFrame(el._arrows);
+}
+
+// أقسام العروض الموسمية: كل عرض ظاهر (من تبويب العروض بالأدمن) وله منتجات يظهر شريطاً بعنوانه بين التصنيفات والمنتجات
+function renderHomeDeals() {
+    const box = document.getElementById('homeDeals');
+    if (!box) return;
+    const meta = window.appDealsMeta || {};
+    const groups = homeCategory ? [] : Object.keys(meta)
+        .filter(id => meta[id] && !meta[id].isHidden)
+        .map(id => ({ label: meta[id].label || id, items: allDeals.filter(d => d.dealType === id).slice(0, 20) }))
+        .filter(g => g.items.length);
+    box.innerHTML = groups.map(g => `<section class="deal-block"><h3 class="deal-title">${esc(g.label)}</h3><div class="chip-strip deal-row">${g.items.map(createCardHTML).join('')}</div></section>`).join('');
+    box.querySelectorAll('.deal-row').forEach(el => { enableDragScroll(el); addScrollArrows(el); });
+}
+
 function renderHomeStores() {
     const grid = document.getElementById('homeStoresGrid');
     if (!grid) return;
@@ -454,11 +505,14 @@ function renderHomeCats() {
     if (!el) return;
     const cats = categoriesOf(allDeals);
     if (homeCategory && !cats.includes(homeCategory)) homeCategory = null;
+    enableDragScroll(el);
     el.innerHTML = chipsHtml(cats, homeCategory, 'toggleHomeCategory');
+    addScrollArrows(el);
 }
 function toggleHomeCategory(c) {
     homeCategory = homeCategory === c ? null : c;
     renderHomeCats();
+    renderHomeDeals();
     renderHomeGrid();
 }
 function renderHomeGrid() {
@@ -466,7 +520,7 @@ function renderHomeGrid() {
     if (!box) return;
     fillCards(box, homeCategory ? allDeals.filter(d => d.main_category === homeCategory) : allDeals);
 }
-function renderHome() { renderHomeStores(); renderHomeCats(); renderHomeGrid(); }
+function renderHome() { renderHomeStores(); renderHomeCats(); renderHomeDeals(); renderHomeGrid(); }
 
 // صفحة المتجر: صفحة مستقلة بمنتجات المتجر وشريط تصنيفاته (حتى لا تثقل الرئيسية)
 function openStorePage(storeId) {
@@ -489,6 +543,8 @@ function renderStorePage() {
     if (strip) {
         strip.style.display = cats.length > 1 ? 'flex' : 'none';
         strip.innerHTML = chipsHtml(cats, storePageCat, 'toggleStoreCategory');
+        enableDragScroll(strip);
+        addScrollArrows(strip);
     }
     renderGrid(storePageCat ? items.filter(d => d.main_category === storePageCat) : items);
 }
@@ -692,13 +748,23 @@ function filterByBrand(brand) {
 
 // Global default categories backup
 let defaultGlobalCategories = [
-    { name: 'الإلكترونيات', subsList: ['الكل', 'باور بانك', 'تلفزيونات', 'جوالات وملحقاته', 'راوترات ومقويات شبكة', 'كاميرات وعدسات', 'لابتوبات', 'لابتوبات قيمنق', 'ملحقات إلكترونية'] },
-    { name: 'قيمنق', subsList: ['الكل', 'أجهزة الكونسول', 'ألعاب فيديو', 'كراسي وطاولات', 'ملحقات قيمنق'] },
-    { name: 'قسم الرجال', subsList: ['الكل', 'عطور رجالية', 'ملابس وإكسسوارات'] },
-    { name: 'قسم النساء', subsList: ['الكل', 'مجوهرات وساعات', 'ملابس وحقائب'] },
-    { name: 'العناية والجمال', subsList: ['الكل', 'عطور نسائية'] },
-    { name: 'قسم المكاتب', subsList: ['الكل', 'أثاث مكتببي', 'قرطاسية وأدوات'] },
-    { name: 'قسم الأطفال', subsList: ['الكل', 'ألعاب أطفال'] }
+    { name: 'الإلكترونيات', subsList: ['الكل', 'جوالات وملحقاته', 'باور بانك', 'راوترات ومقويات شبكة', 'كاميرات وعدسات', 'تلفزيونات', 'ملحقات إلكترونية', 'لابتوبات', 'لابتوبات قيمنق'] },
+    { name: 'قيمنق', subsList: ['الكل', 'أجهزة الكونسول', 'ملحقات قيمنق', 'شاشات قيمنق', 'ألعاب فيديو', 'لابتوبات قيمنق'] },
+    { name: 'البي سي', subsList: ['الكل', 'قطع الكمبيوتر', 'ملحقات الكمبيوتر'] },
+    { name: 'كراسي ومكاتب', subsList: ['الكل', 'كراسي مكتب', 'كراسي قيمنق', 'مكاتب وطاولات'] },
+    { name: 'كاميرات مراقبة', subsList: ['الكل', 'كاميرات منزلية', 'كاميرات خارجية', 'ملحقات المراقبة'] },
+    { name: 'طابعات ثلاثية الأبعاد', subsList: ['الكل', 'طابعات', 'خيوط وراتنج', 'أدوات وملحقات'] },
+    { name: 'القهوة', subsList: ['الكل', 'مكائن القهوة', 'مطاحن القهوة', 'عدة وإكسسوارات القهوة'] },
+    { name: 'الساعات واللياقة', subsList: ['الكل', 'ساعات ذكية', 'أجهزة لياقة'] },
+    { name: 'التخييم والرحلات', subsList: ['الكل', 'معدات تخييم', 'إضاءة وطاقة'] },
+    { name: 'قسم الرجال', subsList: ['الكل', 'مستلزمات رجالية', 'عطور رجالية', 'ملابس وإكسسوارات'] },
+    { name: 'قسم النساء', subsList: ['الكل', 'ملابس وحقائب', 'مجوهرات وساعات'] },
+    { name: 'العناية والجمال', subsList: ['الكل', 'عطور نسائية', 'أجهزة تجميل وشعر', 'مكياج وعناية', 'العناية بالفم والأسنان'] },
+    { name: 'المطابخ', subsList: ['الكل', 'أجهزة تحضير الطعام', 'أدوات ومستلزمات'] },
+    { name: 'أدوات المنزل', subsList: ['الكل', 'منظفات', 'أدوات تنظيف وترتيب', 'أدوات منزلية'] },
+    { name: 'قسم المكاتب', subsList: ['الكل', 'أجهزة مكتبية', 'قرطاسية وأدوات'] },
+    { name: 'قسم الديكورات', subsList: ['الكل', 'إضاءة ذكية وليدات', 'تحف ولوحات', 'مفروشات ومعطرات'] },
+    { name: 'قسم الأطفال', subsList: ['الكل', 'ملابس ومواليد', 'شنط وإكسسوارات', 'ألعاب أطفال', 'مستلزمات العناية', 'عربات وكراسي'] }
 ];
 
 
@@ -716,7 +782,16 @@ function renderStoreCategories(categories, gridId = 'storeCategoriesGrid') {
         'قسم النساء': { color: '#E91E63', icon: 'fa-person-dress' },
         'العناية والجمال': { color: '#FF5252', icon: 'fa-wand-magic-sparkles' },
         'قسم المكاتب': { color: '#009688', icon: 'fa-book' },
-        'قسم الأطفال': { color: '#03A9F4', icon: 'fa-child-reaching' }
+        'قسم الأطفال': { color: '#03A9F4', icon: 'fa-child-reaching' },
+        'البي سي': { color: '#3F51B5', icon: 'fa-microchip' },
+        'كراسي ومكاتب': { color: '#8D6E63', icon: 'fa-chair' },
+        'كاميرات مراقبة': { color: '#607D8B', icon: 'fa-video' },
+        'طابعات ثلاثية الأبعاد': { color: '#FF9800', icon: 'fa-cube' },
+        'القهوة': { color: '#6D4C41', icon: 'fa-mug-hot' },
+        'المطابخ': { color: '#FF7043', icon: 'fa-kitchen-set' },
+        'أدوات المنزل': { color: '#26A69A', icon: 'fa-broom' },
+        'الساعات واللياقة': { color: '#E53935', icon: 'fa-heart-pulse' },
+        'التخييم والرحلات': { color: '#43A047', icon: 'fa-campground' }
     };
     
     const fallbackColors = ['#ff9f43', '#00d2d3', '#5f27cd', '#ff6b6b', '#10ac84'];
@@ -1005,6 +1080,7 @@ window.openProductModal = function(item) {
         } else { ratingBox.style.display = 'none'; }
     }
 
+    document.getElementById('modalCoupon').innerHTML = couponStripHtml(item);   // كوبون المتجر داخل صفحة المنتج فوق البلاغ
     updateModalFavBtn();
     modal.classList.add('active');
 };
@@ -1265,7 +1341,7 @@ window.submitReport = async function() {
 })();
 
 
-// ===== كوبون المتجر داخل الكرت: كود + أيقونة نسخ + المدة المتبقية. coupons/<id> من تبويب الكوبونات بالأدمن =====
+// ===== كوبون المتجر داخل صفحة المنتج (فوق زر البلاغ): كود + أيقونة نسخ + المدة المتبقية. coupons/<id> من تبويب الكوبونات بالأدمن =====
 let appCoupons = [];
 async function loadCoupons() {
     try {
@@ -1288,17 +1364,20 @@ function couponLeftText(c) {
 function couponStripHtml(item) {
     const c = couponFor(item);
     if (!c) return '';
-    return `<div class="card-coupon" onclick="event.stopPropagation()" onkeydown="event.stopPropagation()">
-        <div class="cpn-head"><i class="fa-solid fa-ticket cpn-ico" aria-hidden="true"></i>${c.note ? `<span class="cpn-note">${esc(c.note)}</span>` : ''}<small class="cpn-left">${esc(couponLeftText(c))}</small></div>
-        <div class="cpn-row"><code dir="ltr">${esc(c.code)}</code>
-        <button type="button" class="cpn-copy" aria-label="نسخ كود الخصم" title="نسخ الكود" onclick="copyCoupon(event, ${attr(c.id)}, this)"><i class="fa-regular fa-copy"></i></button></div>
-    </div>`;
+    return `<button type="button" class="card-coupon" aria-label="نسخ كود الخصم ${esc(c.code)}" onclick="copyCoupon(event, ${attr(c.id)}, this)">
+        <span class="cpn-label"><i class="fa-solid fa-ticket" aria-hidden="true"></i> ${esc(c.note || 'كود خصم')} · ${esc(couponLeftText(c))}</span>
+        <span class="cpn-row"><code dir="ltr">${esc(c.code)}</code><i class="fa-regular fa-copy" aria-hidden="true"></i></span></button>`;
 }
 function copyCoupon(ev, id, btn) {
     ev.stopPropagation();
     const c = appCoupons.find(x => x.id === id);
-    if (!c) return;
-    const done = () => { btn.innerHTML = '<i class="fa-solid fa-check"></i>'; btn.classList.add('copied'); setTimeout(() => { btn.innerHTML = '<i class="fa-regular fa-copy"></i>'; btn.classList.remove('copied'); }, 1600); };
+    if (!c || btn.classList.contains('copied')) return;
+    const done = () => {
+        const html = btn.innerHTML;
+        btn.classList.add('copied');
+        btn.innerHTML = '<span>تم النسخ ✓</span>';
+        setTimeout(() => { btn.innerHTML = html; btn.classList.remove('copied'); }, 1600);
+    };
     const fallback = () => {
         const ta = document.createElement('textarea'); ta.value = c.code; ta.style.position = 'fixed'; ta.style.opacity = '0';
         document.body.appendChild(ta); ta.select();
