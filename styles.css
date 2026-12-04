@@ -886,3 +886,5 @@ input:focus-visible, textarea:focus-visible, select:focus-visible { outline-offs
 .active-cats-bar { flex-wrap: wrap; gap: 6px; margin: 0 2px 10px; }
 .active-cat { background: var(--primary-soft, rgba(108,92,231,.15)); color: var(--primary, #6c5ce7); border: none; border-radius: 999px; padding: 5px 10px; font: inherit; font-size: 12px; font-weight: 700; cursor: pointer; }
 .active-cat.clear { background: none; color: var(--text-muted); text-decoration: underline; }
+
+.cat-clear { flex: 1; }
