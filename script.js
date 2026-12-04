@@ -639,7 +639,7 @@ function fillCards(container, items) {
         const more = document.createElement('button');
         more.type = 'button';
         more.className = 'cards-more';
-        more.textContent = `عرض المزيد (${items.length - shown})`;
+        more.textContent = 'عرض المزيد';
         more.onclick = () => { more.remove(); step(); };
         container.appendChild(more);
     };
