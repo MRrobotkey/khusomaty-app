@@ -91,13 +91,18 @@ let appCategories = [
     { name: 'القهوة', subsList: ['الكل', 'مكائن القهوة', 'مطاحن القهوة', 'عدة وإكسسوارات القهوة'] },
     { name: 'الساعات واللياقة', subsList: ['الكل', 'ساعات ذكية', 'أجهزة لياقة'] },
     { name: 'التخييم والرحلات', subsList: ['الكل', 'معدات تخييم', 'إضاءة وطاقة'] },
-    { name: 'السيارات وملحقاتها', subsList: ['الكل', 'إكسسوارات داخلية', 'ديكور سيارة', 'مراتب ومقاعد وأغطية', 'معطرات سيارة', 'إضاءة وليدات سيارة', 'كاميرات وأجهزة تتبع', 'شواحن وملحقات', 'عناية وتنظيف السيارة', 'قطع غيار وأدوات'] },
+    { name: 'السيارات وملحقاتها', subsList: ['الكل', 'إكسسوارات داخلية', 'ديكور سيارة', 'مراتب ومقاعد وأغطية', 'معطرات سيارة', 'إضاءة وليدات سيارة', 'كاميرات وأجهزة تتبع', 'شواحن وملحقات', 'عناية وتنظيف السيارة', 'قطع غيار وأدوات', 'صوتيات وشاشات', 'إطارات وملحقاتها', 'زيوت وسوائل', 'رحلات وسحب'] },
     { name: 'النظارات', subsList: ['الكل', 'نظارات شمسية', 'نظارات طبية', 'عدسات لاصقة', 'إكسسوارات النظارات'] },
-    { name: 'قسم الرجال', subsList: ['الكل', 'مستلزمات رجالية', 'عطور رجالية', 'ملابس وإكسسوارات'] },
+    { name: 'العطور', subsList: ['الكل', 'عطور نسائية', 'عطور رجالية', 'عطور للجنسين', 'بخور وعود'] },
+    { name: 'الأجهزة المنزلية', subsList: ['الكل', 'ثلاجات وغسالات', 'مكيفات ومراوح', 'سخانات ودفايات', 'أجهزة منزلية أخرى'] },
+    { name: 'الألعاب', subsList: ['الكل', 'ألعاب جماعية', 'ألعاب ورقية وألغاز', 'ألعاب تعليمية وإبداعية', 'ألعاب تسلية'] },
+    { name: 'الصحة والتغذية', subsList: ['الكل', 'فيتامينات ومكملات', 'عناية صحية', 'أجهزة صحية'] },
+    { name: 'الحيوانات الأليفة', subsList: ['الكل', 'مستلزمات القطط', 'مستلزمات الكلاب', 'طيور وأسماك'] },
+    { name: 'قسم الرجال', subsList: ['الكل', 'مستلزمات رجالية', 'ملابس وإكسسوارات'] },
     { name: 'قسم النساء', subsList: ['الكل', 'ملابس وحقائب', 'مجوهرات وساعات'] },
-    { name: 'العناية والجمال', subsList: ['الكل', 'عطور نسائية', 'أجهزة تجميل وشعر', 'مكياج وعناية', 'العناية بالفم والأسنان'] },
-    { name: 'المطابخ', subsList: ['الكل', 'أجهزة تحضير الطعام', 'أدوات ومستلزمات'] },
-    { name: 'أدوات المنزل', subsList: ['الكل', 'منظفات', 'أدوات تنظيف وترتيب', 'أدوات منزلية'] },
+    { name: 'العناية والجمال', subsList: ['الكل', 'أجهزة تجميل وشعر', 'مكياج وعناية', 'العناية بالفم والأسنان'] },
+    { name: 'المطابخ', subsList: ['الكل', 'أجهزة تحضير الطعام', 'أدوات ومستلزمات', 'قدور ومقالي'] },
+    { name: 'أدوات المنزل', subsList: ['الكل', 'منظفات', 'أدوات تنظيف وترتيب', 'أدوات منزلية', 'أثاث وتنظيم'] },
     { name: 'قسم المكاتب', subsList: ['الكل', 'أجهزة مكتبية', 'قرطاسية وأدوات'] },
     { name: 'قسم الديكورات', subsList: ['الكل', 'إضاءة ذكية وليدات', 'تحف ولوحات', 'مفروشات ومعطرات'] },
     { name: 'قسم الأطفال', subsList: ['الكل', 'ملابس ومواليد', 'شنط وإكسسوارات', 'ألعاب أطفال', 'مستلزمات العناية', 'عربات وكراسي'] }
@@ -614,7 +619,7 @@ function showDiscount50() {
     filterByDealType('50plus');
 }
 
-// عرض المنتجات على دفعات (40 كل مرة) حتى لا يثقل التطبيق مع كثرة المنتجات
+// عرض المنتجات على دفعات (20 كل مرة) مع زر «عرض المزيد»، حتى يوصل الزائر لأسفل الصفحة (الخصوصية والإيميل)
 function fillCards(container, items) {
     container._fill = (container._fill || 0) + 1;
     const token = container._fill;
@@ -623,7 +628,7 @@ function fillCards(container, items) {
         return;
     }
     container.innerHTML = '';
-    const PAGE = 40;
+    const PAGE = 20;
     let shown = 0;
     const step = () => {
         if (container._fill !== token) return;
@@ -631,14 +636,12 @@ function fillCards(container, items) {
         container.insertAdjacentHTML('beforeend', next.map(item => createCardHTML(item)).join(''));
         shown += next.length;
         if (shown >= items.length) return;
-        const sentinel = document.createElement('div');
-        sentinel.className = 'cards-sentinel';
-        container.appendChild(sentinel);
-        if (!('IntersectionObserver' in window)) { sentinel.remove(); step(); return; }
-        const io = new IntersectionObserver(es => {
-            if (es.some(e => e.isIntersecting)) { io.disconnect(); sentinel.remove(); step(); }
-        }, { rootMargin: '600px' });
-        io.observe(sentinel);
+        const more = document.createElement('button');
+        more.type = 'button';
+        more.className = 'cards-more';
+        more.textContent = `عرض المزيد (${items.length - shown})`;
+        more.onclick = () => { more.remove(); step(); };
+        container.appendChild(more);
     };
     step();
 }
@@ -813,13 +816,18 @@ let defaultGlobalCategories = [
     { name: 'القهوة', subsList: ['الكل', 'مكائن القهوة', 'مطاحن القهوة', 'عدة وإكسسوارات القهوة'] },
     { name: 'الساعات واللياقة', subsList: ['الكل', 'ساعات ذكية', 'أجهزة لياقة'] },
     { name: 'التخييم والرحلات', subsList: ['الكل', 'معدات تخييم', 'إضاءة وطاقة'] },
-    { name: 'السيارات وملحقاتها', subsList: ['الكل', 'إكسسوارات داخلية', 'ديكور سيارة', 'مراتب ومقاعد وأغطية', 'معطرات سيارة', 'إضاءة وليدات سيارة', 'كاميرات وأجهزة تتبع', 'شواحن وملحقات', 'عناية وتنظيف السيارة', 'قطع غيار وأدوات'] },
+    { name: 'السيارات وملحقاتها', subsList: ['الكل', 'إكسسوارات داخلية', 'ديكور سيارة', 'مراتب ومقاعد وأغطية', 'معطرات سيارة', 'إضاءة وليدات سيارة', 'كاميرات وأجهزة تتبع', 'شواحن وملحقات', 'عناية وتنظيف السيارة', 'قطع غيار وأدوات', 'صوتيات وشاشات', 'إطارات وملحقاتها', 'زيوت وسوائل', 'رحلات وسحب'] },
     { name: 'النظارات', subsList: ['الكل', 'نظارات شمسية', 'نظارات طبية', 'عدسات لاصقة', 'إكسسوارات النظارات'] },
-    { name: 'قسم الرجال', subsList: ['الكل', 'مستلزمات رجالية', 'عطور رجالية', 'ملابس وإكسسوارات'] },
+    { name: 'العطور', subsList: ['الكل', 'عطور نسائية', 'عطور رجالية', 'عطور للجنسين', 'بخور وعود'] },
+    { name: 'الأجهزة المنزلية', subsList: ['الكل', 'ثلاجات وغسالات', 'مكيفات ومراوح', 'سخانات ودفايات', 'أجهزة منزلية أخرى'] },
+    { name: 'الألعاب', subsList: ['الكل', 'ألعاب جماعية', 'ألعاب ورقية وألغاز', 'ألعاب تعليمية وإبداعية', 'ألعاب تسلية'] },
+    { name: 'الصحة والتغذية', subsList: ['الكل', 'فيتامينات ومكملات', 'عناية صحية', 'أجهزة صحية'] },
+    { name: 'الحيوانات الأليفة', subsList: ['الكل', 'مستلزمات القطط', 'مستلزمات الكلاب', 'طيور وأسماك'] },
+    { name: 'قسم الرجال', subsList: ['الكل', 'مستلزمات رجالية', 'ملابس وإكسسوارات'] },
     { name: 'قسم النساء', subsList: ['الكل', 'ملابس وحقائب', 'مجوهرات وساعات'] },
-    { name: 'العناية والجمال', subsList: ['الكل', 'عطور نسائية', 'أجهزة تجميل وشعر', 'مكياج وعناية', 'العناية بالفم والأسنان'] },
-    { name: 'المطابخ', subsList: ['الكل', 'أجهزة تحضير الطعام', 'أدوات ومستلزمات'] },
-    { name: 'أدوات المنزل', subsList: ['الكل', 'منظفات', 'أدوات تنظيف وترتيب', 'أدوات منزلية'] },
+    { name: 'العناية والجمال', subsList: ['الكل', 'أجهزة تجميل وشعر', 'مكياج وعناية', 'العناية بالفم والأسنان'] },
+    { name: 'المطابخ', subsList: ['الكل', 'أجهزة تحضير الطعام', 'أدوات ومستلزمات', 'قدور ومقالي'] },
+    { name: 'أدوات المنزل', subsList: ['الكل', 'منظفات', 'أدوات تنظيف وترتيب', 'أدوات منزلية', 'أثاث وتنظيم'] },
     { name: 'قسم المكاتب', subsList: ['الكل', 'أجهزة مكتبية', 'قرطاسية وأدوات'] },
     { name: 'قسم الديكورات', subsList: ['الكل', 'إضاءة ذكية وليدات', 'تحف ولوحات', 'مفروشات ومعطرات'] },
     { name: 'قسم الأطفال', subsList: ['الكل', 'ملابس ومواليد', 'شنط وإكسسوارات', 'ألعاب أطفال', 'مستلزمات العناية', 'عربات وكراسي'] }
@@ -851,7 +859,12 @@ function renderStoreCategories(categories, gridId = 'storeCategoriesGrid') {
         'الساعات واللياقة': { color: '#E53935', icon: 'fa-heart-pulse' },
         'التخييم والرحلات': { color: '#43A047', icon: 'fa-campground' },
         'السيارات وملحقاتها': { color: '#455A64', icon: 'fa-car' },
-        'النظارات': { color: '#00ACC1', icon: 'fa-glasses' }
+        'النظارات': { color: '#00ACC1', icon: 'fa-glasses' },
+        'العطور': { color: '#8E24AA', icon: 'fa-spray-can-sparkles' },
+        'الأجهزة المنزلية': { color: '#546E7A', icon: 'fa-plug' },
+        'الألعاب': { color: '#F4511E', icon: 'fa-dice' },
+        'الصحة والتغذية': { color: '#2E7D32', icon: 'fa-capsules' },
+        'الحيوانات الأليفة': { color: '#A1887F', icon: 'fa-paw' }
     };
     
     const fallbackColors = ['#ff9f43', '#00d2d3', '#5f27cd', '#ff6b6b', '#10ac84'];
@@ -1608,10 +1621,12 @@ function renderCatDrawer() {
     const box = document.getElementById('catDrawerList');
     if (!box) return;
     const { tree, counts } = catTree();
-    box.innerHTML = [...tree.entries()].map(([m, subs]) => {
+    // التصنيف أو الفرع اللي ما فيه ولا منتج يختفي، ويظهر بمكانه تلقائياً أول ما يصير فيه منتج
+    const shown = [...tree.entries()].filter(([m]) => counts.main[m] || selMains.has(m));
+    box.innerHTML = shown.map(([m, subs]) => {
         const n = counts.main[m] || 0, mainOn = selMains.has(m);
         const open = catDrawerOpen[m] || [...selSubs].some(k => k.startsWith(m + '|'));
-        const subsHtml = [...subs].map(s => {
+        const subsHtml = [...subs].filter(s => counts.sub[m + '|' + s] || selSubs.has(m + '|' + s)).map(s => {
             const k = m + '|' + s, c = counts.sub[k] || 0, on = mainOn || selSubs.has(k);
             return `<button type="button" class="cat-sub${on ? ' on' : ''}${c ? '' : ' empty'}" onclick="toggleDrawerSub(${attr(m)},${attr(s)})"><i class="fa-regular ${on ? 'fa-square-check' : 'fa-square'}"></i><span>${esc(s)}</span><small>${c}</small></button>`;
         }).join('');
@@ -1634,8 +1649,8 @@ function toggleDrawerSub(m, s) {
     const k = m + '|' + s;
     if (selMains.has(m)) {          // كان التصنيف كاملاً: نحوله لفروعه ونشيل الفرع المضغوط
         selMains.delete(m);
-        const { tree } = catTree();
-        [...(tree.get(m) || [])].forEach(x => { if (x !== s) selSubs.add(m + '|' + x); });
+        const { tree, counts } = catTree();
+        [...(tree.get(m) || [])].forEach(x => { if (x !== s && counts.sub[m + '|' + x]) selSubs.add(m + '|' + x); });
     } else if (selSubs.has(k)) selSubs.delete(k);
     else selSubs.add(k);
     renderCatDrawer(); refreshCatSelection();

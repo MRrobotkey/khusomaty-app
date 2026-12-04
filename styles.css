@@ -893,3 +893,5 @@ input:focus-visible, textarea:focus-visible, select:focus-visible { outline-offs
 .cats-row { display: flex; margin: -8px 0 6px; }
 .cats-btn { display: block; margin: 0; padding: 6px 10px; background: none; border: none; color: var(--text-color); font-size: 22px; cursor: pointer; }
 
+
+.cards-more { grid-column: 1 / -1; justify-self: center; margin: 14px 0 4px; padding: 11px 34px; border-radius: 999px; border: 1px solid var(--primary-color); background: transparent; color: var(--primary-color); font-family: inherit; font-weight: 700; font-size: 14px; cursor: pointer; }
