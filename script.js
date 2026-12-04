@@ -91,6 +91,8 @@ let appCategories = [
     { name: 'القهوة', subsList: ['الكل', 'مكائن القهوة', 'مطاحن القهوة', 'عدة وإكسسوارات القهوة'] },
     { name: 'الساعات واللياقة', subsList: ['الكل', 'ساعات ذكية', 'أجهزة لياقة'] },
     { name: 'التخييم والرحلات', subsList: ['الكل', 'معدات تخييم', 'إضاءة وطاقة'] },
+    { name: 'السيارات وملحقاتها', subsList: ['الكل', 'إكسسوارات داخلية', 'ديكور سيارة', 'مراتب ومقاعد وأغطية', 'معطرات سيارة', 'إضاءة وليدات سيارة', 'كاميرات وأجهزة تتبع', 'شواحن وملحقات', 'عناية وتنظيف السيارة', 'قطع غيار وأدوات'] },
+    { name: 'النظارات', subsList: ['الكل', 'نظارات شمسية', 'نظارات طبية', 'عدسات لاصقة', 'إكسسوارات النظارات'] },
     { name: 'قسم الرجال', subsList: ['الكل', 'مستلزمات رجالية', 'عطور رجالية', 'ملابس وإكسسوارات'] },
     { name: 'قسم النساء', subsList: ['الكل', 'ملابس وحقائب', 'مجوهرات وساعات'] },
     { name: 'العناية والجمال', subsList: ['الكل', 'عطور نسائية', 'أجهزة تجميل وشعر', 'مكياج وعناية', 'العناية بالفم والأسنان'] },
@@ -431,7 +433,11 @@ function createCardHTML(item) {
 }
 
 // ===== الرئيسية: شريط المتاجر + شريط التصنيفات + كل المنتجات =====
-let homeCategory = null;                 // التصنيف المختار بالرئيسية (الضغط عليه مرة ثانية يلغيه)
+let homeCategory = null;                 // 'sel' لو فيه تصنيف/فرع مختار (الاختيار نفسه بـ selMains/selSubs)
+let selMains = new Set(), selSubs = new Set();   // تصنيفات رئيسية كاملة، وفروع بصيغة «التصنيف|الفرع»
+function selActive() { return selMains.size > 0 || selSubs.size > 0; }
+function matchSel(d) { return selMains.has(d.main_category) || selSubs.has(d.main_category + '|' + d.sub_category); }
+function syncHomeCat() { homeCategory = selActive() ? 'sel' : null; }
 let storePageId = null, storePageCat = null;
 
 // شعار المتجر: صورة من metadata/stores/<id>/logo (أو icon) إن وُجدت، وإلا الشعار الافتراضي
@@ -520,20 +526,25 @@ function categoriesOf(items) {
     return seen;
 }
 function chipsHtml(cats, active, handler) {
-    return cats.map(c => `<button type="button" class="sub-category-chip${c === active ? ' selected' : ''}" onclick="${handler}(${attr(c)})">${esc(c)}</button>`).join('');
+    const on = c => active instanceof Set ? active.has(c) : c === active;
+    return cats.map(c => `<button type="button" class="sub-category-chip${on(c) ? ' selected' : ''}" onclick="${handler}(${attr(c)})">${esc(c)}</button>`).join('');
 }
 
 function renderHomeCats() {
     const el = document.getElementById('homeCatsStrip');
     if (!el) return;
     const cats = categoriesOf(allDeals);
-    if (homeCategory && !cats.includes(homeCategory)) homeCategory = null;
     enableDragScroll(el);
-    el.innerHTML = chipsHtml(cats, homeCategory, 'toggleHomeCategory');
+    el.innerHTML = chipsHtml(cats, selMains, 'toggleHomeCategory');
     addScrollArrows(el);
 }
 function toggleHomeCategory(c) {
-    homeCategory = homeCategory === c ? null : c;
+    if (selMains.has(c)) selMains.delete(c); else { selMains.add(c); [...selSubs].forEach(k => { if (k.startsWith(c + '|')) selSubs.delete(k); }); }
+    refreshCatSelection();
+}
+function refreshCatSelection() {
+    syncHomeCat();
+    renderActiveCatsBar();
     renderHomeCats();
     renderHomeBanners();
     renderHomeDeals();
@@ -559,7 +570,7 @@ function mixByStore(items) {
 function renderHomeGrid() {
     const box = document.getElementById('homeCards');
     if (!box) return;
-    fillCards(box, homeCategory ? allDeals.filter(d => d.main_category === homeCategory) : mixByStore(allDeals));
+    fillCards(box, selActive() ? allDeals.filter(matchSel) : mixByStore(allDeals));
 }
 function renderHome() { renderHomeStores(); renderHomeCats(); renderHomeBanners(); renderHomeDeals(); renderHomeGrid(); }
 
@@ -798,6 +809,8 @@ let defaultGlobalCategories = [
     { name: 'القهوة', subsList: ['الكل', 'مكائن القهوة', 'مطاحن القهوة', 'عدة وإكسسوارات القهوة'] },
     { name: 'الساعات واللياقة', subsList: ['الكل', 'ساعات ذكية', 'أجهزة لياقة'] },
     { name: 'التخييم والرحلات', subsList: ['الكل', 'معدات تخييم', 'إضاءة وطاقة'] },
+    { name: 'السيارات وملحقاتها', subsList: ['الكل', 'إكسسوارات داخلية', 'ديكور سيارة', 'مراتب ومقاعد وأغطية', 'معطرات سيارة', 'إضاءة وليدات سيارة', 'كاميرات وأجهزة تتبع', 'شواحن وملحقات', 'عناية وتنظيف السيارة', 'قطع غيار وأدوات'] },
+    { name: 'النظارات', subsList: ['الكل', 'نظارات شمسية', 'نظارات طبية', 'عدسات لاصقة', 'إكسسوارات النظارات'] },
     { name: 'قسم الرجال', subsList: ['الكل', 'مستلزمات رجالية', 'عطور رجالية', 'ملابس وإكسسوارات'] },
     { name: 'قسم النساء', subsList: ['الكل', 'ملابس وحقائب', 'مجوهرات وساعات'] },
     { name: 'العناية والجمال', subsList: ['الكل', 'عطور نسائية', 'أجهزة تجميل وشعر', 'مكياج وعناية', 'العناية بالفم والأسنان'] },
@@ -832,7 +845,9 @@ function renderStoreCategories(categories, gridId = 'storeCategoriesGrid') {
         'المطابخ': { color: '#FF7043', icon: 'fa-kitchen-set' },
         'أدوات المنزل': { color: '#26A69A', icon: 'fa-broom' },
         'الساعات واللياقة': { color: '#E53935', icon: 'fa-heart-pulse' },
-        'التخييم والرحلات': { color: '#43A047', icon: 'fa-campground' }
+        'التخييم والرحلات': { color: '#43A047', icon: 'fa-campground' },
+        'السيارات وملحقاتها': { color: '#455A64', icon: 'fa-car' },
+        'النظارات': { color: '#00ACC1', icon: 'fa-glasses' }
     };
     
     const fallbackColors = ['#ff9f43', '#00d2d3', '#5f27cd', '#ff6b6b', '#10ac84'];
@@ -1552,3 +1567,83 @@ function renderHomeBanners() {
     box.innerHTML = list.length ? `<div class="chip-strip banner-row">${list.map(b => `<a class="banner-card" href="${esc(safeUrl(b.link))}" target="_blank" rel="noopener noreferrer sponsored" aria-label="${esc(b.title || 'عرض')}" style="aspect-ratio:${Number(b.w) > 0 && Number(b.h) > 0 ? b.w + '/' + b.h : '1200/628'}"><img src="${esc(safeUrl(b.image))}" alt="${esc(b.title || '')}" loading="lazy" draggable="false"></a>`).join('')}</div>` : '';
     box.querySelectorAll('.banner-row').forEach(el => { enableDragScroll(el); addScrollArrows(el); });
 }
+
+// ===== قائمة التصنيفات (☰): تصنيفات رئيسية + فروع، اختيار متعدد، والمنتجات تتصفّى فوراً =====
+// الشجرة = التصنيفات الافتراضية + تصنيفات الأدمن (metadata/stores/*/categories) + أي تصنيف/فرع موجود فعلاً بالمنتجات. الأرقام = عدد المنتجات الظاهرة.
+let catDrawerOpen = {};
+function catTree() {
+    const tree = new Map(), counts = { main: {}, sub: {} };
+    const add = (m, subs) => { if (!m) return; if (!tree.has(m)) tree.set(m, new Set()); (subs || []).forEach(s => { if (s && s !== 'الكل') tree.get(m).add(s); }); };
+    defaultGlobalCategories.forEach(c => add(c.name, c.subsList));
+    Object.values(window.appStoresMeta || {}).forEach(sm => {
+        const cs = sm && sm.categories;
+        (Array.isArray(cs) ? cs : Object.values(cs || {})).forEach(c => { if (c) add(c.name, Array.isArray(c.subsList) ? c.subsList : Object.values(c.subsList || {})); });
+    });
+    allDeals.forEach(d => {
+        add(d.main_category, [d.sub_category]);
+        counts.main[d.main_category] = (counts.main[d.main_category] || 0) + 1;
+        const k = d.main_category + '|' + d.sub_category; counts.sub[k] = (counts.sub[k] || 0) + 1;
+    });
+    return { tree, counts };
+}
+function openCatDrawer() {
+    renderCatDrawer();
+    document.getElementById('catDrawer').classList.add('open');
+    document.getElementById('catOverlay').classList.add('open');
+}
+function closeCatDrawer(showResults) {
+    document.getElementById('catDrawer').classList.remove('open');
+    document.getElementById('catOverlay').classList.remove('open');
+    if (showResults && selActive()) {
+        backToHome();
+        const box = document.getElementById('activeCatsBar') || document.getElementById('homeCards');
+        if (box) box.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+}
+function renderCatDrawer() {
+    const box = document.getElementById('catDrawerList');
+    if (!box) return;
+    const { tree, counts } = catTree();
+    box.innerHTML = [...tree.entries()].map(([m, subs]) => {
+        const n = counts.main[m] || 0, mainOn = selMains.has(m);
+        const open = catDrawerOpen[m] || [...selSubs].some(k => k.startsWith(m + '|'));
+        const subsHtml = [...subs].map(s => {
+            const k = m + '|' + s, c = counts.sub[k] || 0, on = mainOn || selSubs.has(k);
+            return `<button type="button" class="cat-sub${on ? ' on' : ''}${c ? '' : ' empty'}" onclick="toggleDrawerSub(${attr(m)},${attr(s)})"><i class="fa-regular ${on ? 'fa-square-check' : 'fa-square'}"></i><span>${esc(s)}</span><small>${c}</small></button>`;
+        }).join('');
+        return `<div class="cat-group${open ? ' open' : ''}"><div class="cat-main-row">
+            <button type="button" class="cat-main${mainOn ? ' on' : ''}${n ? '' : ' empty'}" onclick="toggleDrawerMain(${attr(m)})"><i class="fa-regular ${mainOn ? 'fa-square-check' : 'fa-square'}"></i><span>${esc(m)}</span><small>${n}</small></button>
+            <button type="button" class="cat-expand" onclick="toggleDrawerExpand(${attr(m)})" aria-label="الفروع"><i class="fa-solid fa-chevron-down"></i></button></div>
+            <div class="cat-subs">${subsHtml}</div></div>`;
+    }).join('');
+    const total = selActive() ? allDeals.filter(matchSel).length : allDeals.length;
+    const btn = document.getElementById('catApplyBtn');
+    if (btn) btn.textContent = selActive() ? `عرض ${total} منتج` : 'عرض كل المنتجات';
+}
+function toggleDrawerExpand(m) { catDrawerOpen[m] = !catDrawerOpen[m]; renderCatDrawer(); }
+function toggleDrawerMain(m) {
+    if (selMains.has(m)) selMains.delete(m);
+    else { selMains.add(m); [...selSubs].forEach(k => { if (k.startsWith(m + '|')) selSubs.delete(k); }); }
+    renderCatDrawer(); refreshCatSelection();
+}
+function toggleDrawerSub(m, s) {
+    const k = m + '|' + s;
+    if (selMains.has(m)) {          // كان التصنيف كاملاً: نحوله لفروعه ونشيل الفرع المضغوط
+        selMains.delete(m);
+        const { tree } = catTree();
+        [...(tree.get(m) || [])].forEach(x => { if (x !== s) selSubs.add(m + '|' + x); });
+    } else if (selSubs.has(k)) selSubs.delete(k);
+    else selSubs.add(k);
+    renderCatDrawer(); refreshCatSelection();
+}
+function clearCats() { selMains.clear(); selSubs.clear(); renderCatDrawer(); refreshCatSelection(); }
+function renderActiveCatsBar() {
+    const el = document.getElementById('activeCatsBar');
+    if (!el) return;
+    if (!selActive()) { el.innerHTML = ''; el.style.display = 'none'; return; }
+    const chips = [...selMains].map(m => `<button type="button" class="active-cat" onclick="toggleHomeCategory(${attr(m)})">${esc(m)} <i class="fa-solid fa-xmark"></i></button>`)
+        .concat([...selSubs].map(k => { const [m, s] = k.split('|'); return `<button type="button" class="active-cat" onclick="removeSubSel(${attr(k)})">${esc(m)} › ${esc(s)} <i class="fa-solid fa-xmark"></i></button>`; }));
+    el.style.display = 'flex';
+    el.innerHTML = chips.join('') + `<button type="button" class="active-cat clear" onclick="clearCats()">مسح الكل</button>`;
+}
+function removeSubSel(k) { selSubs.delete(k); renderCatDrawer(); refreshCatSelection(); }

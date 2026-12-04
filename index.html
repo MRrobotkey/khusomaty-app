@@ -34,7 +34,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="styles.css?v=34">
+    <link rel="stylesheet" href="styles.css?v=35">
 
     <!-- Firebase -->
     <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-app-compat.js"></script>
@@ -91,6 +91,7 @@
     <header class="main-header glass">
         <div class="header-top">
             <div class="hdr-group">
+                <button onclick="openCatDrawer()" class="icon-btn" title="التصنيفات" aria-label="التصنيفات"><i class="fa-solid fa-bars"></i></button>
                 <button onclick="openSupportModal()" class="icon-btn" title="تواصل معنا" aria-label="تواصل معنا" style="display: flex; align-items: center; justify-content: center; color: inherit; background: transparent; border: none; cursor: pointer;">
                     <i class="fa-solid fa-envelope"></i>
                 </button>
@@ -120,6 +121,15 @@
         </form>
     </header>
 
+    <!-- قائمة التصنيفات (☰) -->
+    <div id="catOverlay" class="cat-overlay" onclick="closeCatDrawer(false)"></div>
+    <aside id="catDrawer" class="cat-drawer" aria-label="التصنيفات">
+        <div class="cat-drawer-head"><h3>التصنيفات</h3><button type="button" class="icon-btn" onclick="closeCatDrawer(false)" aria-label="إغلاق"><i class="fa-solid fa-xmark"></i></button></div>
+        <p class="cat-hint">اختر تصنيفاً أو أكثر، أو افتح التصنيف واختر فروعاً منه.</p>
+        <div id="catDrawerList" class="cat-drawer-list"></div>
+        <div class="cat-drawer-foot"><button type="button" class="cat-clear" onclick="clearCats()">مسح</button><button type="button" id="catApplyBtn" class="cat-apply" onclick="closeCatDrawer(true)">عرض كل المنتجات</button></div>
+    </aside>
+
     <!-- Main Content Area -->
     <main class="content-area">
         
@@ -136,6 +146,7 @@
             <section class="home-strip">
                 <div class="chip-strip" id="homeCatsStrip"></div>
             </section>
+            <div id="activeCatsBar" class="active-cats-bar" style="display:none"></div>
 
             <!-- بنرات المتاجر (تظهر فقط إذا فيه بنرات فعالة) -->
             <div id="homeBanners"></div>
@@ -432,7 +443,7 @@
     <script src="foryou.js?v=6"></script>
     <script src="notifications.js?v=3"></script>
     <script src="account.js?v=4"></script>
-    <script src="script.js?v=57"></script>
+    <script src="script.js?v=58"></script>
     <script>
         if ('serviceWorker' in navigator) {
             // لو نزلت نسخة جديدة والمستخدم داخل الموقع: يعيد التحميل مرة واحدة تلقائياً بدل ما يضطر يحدّث بنفسه
