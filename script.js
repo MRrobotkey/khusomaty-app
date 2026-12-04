@@ -437,7 +437,11 @@ let homeCategory = null;                 // 'sel' لو فيه تصنيف/فرع 
 let selMains = new Set(), selSubs = new Set();   // تصنيفات رئيسية كاملة، وفروع بصيغة «التصنيف|الفرع»
 function selActive() { return selMains.size > 0 || selSubs.size > 0; }
 function matchSel(d) { return selMains.has(d.main_category) || selSubs.has(d.main_category + '|' + d.sub_category); }
-function syncHomeCat() { homeCategory = selActive() ? 'sel' : null; }
+function syncHomeCat() {
+    homeCategory = selActive() ? 'sel' : null;
+    const c = document.getElementById('catsBtnCount'), n = selMains.size + selSubs.size;
+    if (c) { c.textContent = n; c.style.display = n ? 'inline-block' : 'none'; }
+}
 let storePageId = null, storePageCat = null;
 
 // شعار المتجر: صورة من metadata/stores/<id>/logo (أو icon) إن وُجدت، وإلا الشعار الافتراضي

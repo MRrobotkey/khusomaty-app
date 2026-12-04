@@ -871,7 +871,7 @@ input:focus-visible, textarea:focus-visible, select:focus-visible { outline-offs
 .cat-main-row { display: flex; align-items: center; }
 .cat-main { flex: 1; display: flex; align-items: center; gap: 10px; background: none; border: none; color: inherit; font: inherit; font-weight: 800; padding: 11px 6px; cursor: pointer; text-align: right; }
 .cat-main small, .cat-sub small { margin-right: auto; color: var(--text-muted); font-weight: 600; font-size: 11px; }
-.cat-main.on { color: var(--primary, #6c5ce7); }
+.cat-main.on { color: inherit; }
 .cat-main.empty, .cat-sub.empty { opacity: .45; }
 .cat-expand { background: none; border: none; color: var(--text-muted); padding: 10px 12px; cursor: pointer; }
 .cat-expand i { transition: transform .2s; }
@@ -879,12 +879,17 @@ input:focus-visible, textarea:focus-visible, select:focus-visible { outline-offs
 .cat-subs { display: none; padding: 0 14px 8px; }
 .cat-group.open .cat-subs { display: block; }
 .cat-sub { width: 100%; display: flex; align-items: center; gap: 10px; background: none; border: none; color: inherit; font: inherit; font-size: 13px; padding: 8px 4px; cursor: pointer; text-align: right; }
-.cat-sub.on { color: var(--primary, #6c5ce7); font-weight: 700; }
+.cat-sub.on { color: inherit; }
 .cat-drawer-foot { display: flex; gap: 8px; padding: 12px; border-top: 1px solid var(--card-border, rgba(128,128,128,.2)); }
 .cat-apply { flex: 1; background: var(--primary, #6c5ce7); color: #fff; border: none; border-radius: 12px; padding: 12px; font: inherit; font-weight: 800; cursor: pointer; }
 .cat-clear { background: none; border: 1px solid var(--card-border, rgba(128,128,128,.4)); color: inherit; border-radius: 12px; padding: 12px 16px; font: inherit; cursor: pointer; }
 .active-cats-bar { flex-wrap: wrap; gap: 6px; margin: 0 2px 10px; }
-.active-cat { background: var(--primary-soft, rgba(108,92,231,.15)); color: var(--primary, #6c5ce7); border: none; border-radius: 999px; padding: 5px 10px; font: inherit; font-size: 12px; font-weight: 700; cursor: pointer; }
+.active-cat { background: rgba(128,128,128,.15); color: var(--text-color); border: none; border-radius: 999px; padding: 5px 10px; font: inherit; font-size: 12px; font-weight: 700; cursor: pointer; }
 .active-cat.clear { background: none; color: var(--text-muted); text-decoration: underline; }
 
 .cat-clear { flex: 1; }
+
+
+.cats-row { display: flex; margin: -8px 0 6px; }
+.cats-btn { display: block; margin: 0; padding: 6px 10px; background: none; border: none; color: var(--text-color); font-size: 22px; cursor: pointer; }
+

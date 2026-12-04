@@ -34,7 +34,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="styles.css?v=36">
+    <link rel="stylesheet" href="styles.css?v=41">
 
     <!-- Firebase -->
     <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-app-compat.js"></script>
@@ -91,7 +91,6 @@
     <header class="main-header glass">
         <div class="header-top">
             <div class="hdr-group">
-                <button onclick="openCatDrawer()" class="icon-btn" title="التصنيفات" aria-label="التصنيفات"><i class="fa-solid fa-bars"></i></button>
                 <button onclick="openSupportModal()" class="icon-btn" title="تواصل معنا" aria-label="تواصل معنا" style="display: flex; align-items: center; justify-content: center; color: inherit; background: transparent; border: none; cursor: pointer;">
                     <i class="fa-solid fa-envelope"></i>
                 </button>
@@ -104,10 +103,6 @@
                 <div class="logo-wrapper">
                     <span class="logo-main-text">خصوماتي</span>
                     <span class="logo-sa">SA</span>
-                </div>
-                <div class="live-users">
-                    <span class="pulse-dot"></span>
-                    <span id="liveUsersCount">0</span> متصل الآن
                 </div>
             </div>
             <button onclick="toggleThemeBottom()" id="themeBtn" class="icon-btn" title="تغيير المظهر"><i class="fa-solid fa-moon" id="themeIcon"></i></button>
@@ -135,6 +130,7 @@
         
         <!-- ================= HOME VIEW ================= -->
         <div id="homeView" class="view-section active">
+            <div class="cats-row"><button type="button" class="cats-btn" onclick="openCatDrawer()" aria-label="التصنيفات"><i class="fa-solid fa-bars"></i></button></div>
 
 
             <!-- شريط المتاجر (الدخول للمتجر يفتح صفحته) -->
@@ -439,7 +435,7 @@
     <script src="foryou.js?v=6"></script>
     <script src="notifications.js?v=3"></script>
     <script src="account.js?v=4"></script>
-    <script src="script.js?v=59"></script>
+    <script src="script.js?v=60"></script>
     <script>
         if ('serviceWorker' in navigator) {
             // لو نزلت نسخة جديدة والمستخدم داخل الموقع: يعيد التحميل مرة واحدة تلقائياً بدل ما يضطر يحدّث بنفسه
