@@ -2,8 +2,32 @@
 // تنبيهات التطبيق: ردود فريق خصوماتي ونتائج البلاغات
 // تُخزَّن في Firebase تحت notifications/<معرّف الجهاز> ويكتبها الأدمن فقط
 // =====================================================================
-let notifData = {};
-let notifFirstLoad = true;
+let notifData = {};            // تنبيهات هذا الجهاز + التنبيهات العامة (مدمجة)
+let ownNotif = {}, broadcastNotif = {};
+let notifFirstLoad = true, bcFirstLoad = true;
+
+// التنبيهات العامة (metadata/broadcasts) يشوفها الكل؛ حالة القراءة تُحفظ بالمتصفح لأن المستخدم ما يكتب فيها
+function bcReadSet() {
+    try { return new Set(JSON.parse(localStorage.getItem('bcRead') || '[]')); } catch (e) { return new Set(); }
+}
+function bcMarkRead(ids) {
+    const set = bcReadSet();
+    ids.forEach(id => set.add(id));
+    localStorage.setItem('bcRead', JSON.stringify([...set].slice(-100)));
+}
+function mergeNotifications(toastNew) {
+    const prev = notifData, read = bcReadSet(), now = Date.now();
+    const bc = {};
+    Object.entries(broadcastNotif).forEach(([id, n]) => {
+        if (n && Number(n.expires_at) > now) bc['bc_' + id] = { type: 'info', title: n.title, body: n.body, ts: n.ts, read: read.has('bc_' + id), broadcast: true };
+    });
+    notifData = Object.assign({}, ownNotif, bc);
+    const unread = Object.values(notifData).filter(n => !n.read).length;
+    const badge = document.getElementById('bellBadge');
+    if (badge) { badge.textContent = unread > 9 ? '9+' : unread; badge.style.display = unread ? 'flex' : 'none'; }
+    if (toastNew) Object.entries(notifData).forEach(([id, n]) => { if (!prev[id] && !n.read) showNotifToast(n); });
+    if (document.getElementById('notifModal').classList.contains('active')) renderNotifications();
+}
 
 function notifAgo(ts) {
     if (!ts) return '';
@@ -17,19 +41,15 @@ const NOTIF_ICONS = { reply: 'fa-comment-dots', report: 'fa-flag', info: 'fa-bul
 
 function startNotifications() {
     database.ref('notifications/' + userHash).on('value', snap => {
-        const prev = notifData;
-        notifData = snap.exists() ? snap.val() : {};
-        const unread = Object.values(notifData).filter(n => !n.read).length;
-        const badge = document.getElementById('bellBadge');
-        if (badge) { badge.textContent = unread > 9 ? '9+' : unread; badge.style.display = unread ? 'flex' : 'none'; }
-
-        // تنبيه حي لو وصل شي جديد والتطبيق مفتوح
-        if (!notifFirstLoad) {
-            Object.entries(notifData).forEach(([id, n]) => { if (!prev[id] && !n.read) showNotifToast(n); });
-        }
+        ownNotif = snap.exists() ? snap.val() : {};
+        mergeNotifications(!notifFirstLoad);      // تنبيه حي لو وصل شي جديد والتطبيق مفتوح
         notifFirstLoad = false;
-        if (document.getElementById('notifModal').classList.contains('active')) renderNotifications();
     }, err => console.warn('notifications read failed', err));
+    database.ref('metadata/broadcasts').on('value', snap => {
+        broadcastNotif = snap.exists() ? snap.val() : {};
+        mergeNotifications(!bcFirstLoad);
+        bcFirstLoad = false;
+    }, err => console.warn('broadcasts read failed', err));
 }
 
 function showNotifToast(n) {
@@ -74,8 +94,17 @@ window.closeNotifications = function() {
     document.getElementById('notifModal').classList.remove('active');
 };
 window.markNotifRead = function(id) {
-    if (notifData[id] && !notifData[id].read) database.ref('notifications/' + userHash + '/' + id + '/read').set(true).catch(console.error);
+    const n = notifData[id];
+    if (!n || n.read) return;
+    if (n.broadcast) { bcMarkRead([id]); mergeNotifications(false); }
+    else database.ref('notifications/' + userHash + '/' + id + '/read').set(true).catch(console.error);
 };
 window.markAllNotifRead = function() {
-    Object.entries(notifData).forEach(([id, n]) => { if (!n.read) database.ref('notifications/' + userHash + '/' + id + '/read').set(true).catch(console.error); });
+    const bcIds = [];
+    Object.entries(notifData).forEach(([id, n]) => {
+        if (n.read) return;
+        if (n.broadcast) bcIds.push(id);
+        else database.ref('notifications/' + userHash + '/' + id + '/read').set(true).catch(console.error);
+    });
+    if (bcIds.length) { bcMarkRead(bcIds); mergeNotifications(false); }
 };
