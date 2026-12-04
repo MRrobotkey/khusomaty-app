@@ -392,7 +392,9 @@ function createCardHTML(item) {
     let storeBadge = '';
     if (window.appStoresMeta && window.appStoresMeta[item.store]) {
         let meta = window.appStoresMeta[item.store];
-        storeBadge = `<div class="${esc(meta.cssClass || 'noon-badge-logo')}">${esc(meta.label || item.store)}</div>`;
+        storeBadge = /^#[0-9a-fA-F]{6}$/.test(meta.color || '')
+            ? `<div class="badge-custom" style="background:${meta.color}">${esc(meta.label || item.store)}</div>`
+            : `<div class="${esc(meta.cssClass || 'noon-badge-logo')}">${esc(meta.label || item.store)}</div>`;
     } else {
         storeBadge = item.store === 'amazon' 
             ? '<div class="amazon-badge-logo">AMAZON</div>' 
