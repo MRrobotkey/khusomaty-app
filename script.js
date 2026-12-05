@@ -98,8 +98,9 @@ let appCategories = [
     { name: 'الألعاب', subsList: ['الكل', 'ألعاب جماعية', 'ألعاب ورقية وألغاز', 'ألعاب تعليمية وإبداعية', 'ألعاب تسلية'] },
     { name: 'الصحة والتغذية', subsList: ['الكل', 'فيتامينات ومكملات', 'عناية صحية', 'أجهزة صحية'] },
     { name: 'الحيوانات الأليفة', subsList: ['الكل', 'مستلزمات القطط', 'مستلزمات الكلاب', 'طيور وأسماك'] },
+    { name: 'الرياضة', subsList: ['الكل', 'أدوات رياضية', 'ملابس وأحذية رياضية', 'كرات وألعاب ملاعب', 'دراجات وسكوترات'] },
     { name: 'قسم الرجال', subsList: ['الكل', 'مستلزمات رجالية', 'ملابس وإكسسوارات'] },
-    { name: 'قسم النساء', subsList: ['الكل', 'ملابس وحقائب', 'مجوهرات وساعات'] },
+    { name: 'قسم النساء', subsList: ['الكل', 'ملابس وحقائب', 'مجوهرات وساعات', 'أحذية'] },
     { name: 'العناية والجمال', subsList: ['الكل', 'أجهزة تجميل وشعر', 'مكياج وعناية', 'العناية بالفم والأسنان'] },
     { name: 'المطابخ', subsList: ['الكل', 'أجهزة تحضير الطعام', 'أدوات ومستلزمات', 'قدور ومقالي'] },
     { name: 'أدوات المنزل', subsList: ['الكل', 'منظفات', 'أدوات تنظيف وترتيب', 'أدوات منزلية', 'أثاث وتنظيم'] },
@@ -576,10 +577,33 @@ function mixByStore(items) {
     }
     return out;
 }
+// ترتيب الرئيسية: عشوائي بكل فتحة للتطبيق، ويميل لاهتمامات الزائر (الأقسام/الماركات/المتاجر من «لك»)، مع خلط المتاجر.
+// الترتيب ثابت طول الجلسة (ما يتقلب وأنت تتصفح)، ويتجدد لو رجعت بعد غياب 10 دقائق أو أكثر.
+const homeRank = new Map();
+let homeHiddenAt = 0;
+function homeOrder(items) {
+    const p = (typeof userProfile === 'object' && userProfile) || {};
+    const top = {};
+    ['cats', 'subs', 'brands', 'stores'].forEach(k => { top[k] = Math.max(1, ...Object.values(p[k] || {}).map(Number)); });
+    const like = (bucket, value) => (typeof pKey === 'function' ? Number((p[bucket] || {})[pKey(value)] || 0) : 0) / top[bucket];
+    items.forEach(d => {
+        if (homeRank.has(d.id)) return;
+        const score = like('cats', d.main_category) + like('subs', d.sub_category) + like('brands', d.brand) + like('stores', d.store);
+        homeRank.set(d.id, Math.pow(Math.random(), 1 / (1 + 3 * score)));     // الأعلى اهتماماً يطلع أقرب، ويبقى للصدفة نصيب
+    });
+    return items.slice().sort((a, b) => homeRank.get(b.id) - homeRank.get(a.id));
+}
+document.addEventListener('visibilitychange', () => {
+    if (document.hidden) { homeHiddenAt = Date.now(); return; }
+    if (!homeHiddenAt || Date.now() - homeHiddenAt < 600000) return;
+    homeRank.clear();
+    const home = document.getElementById('homeView');
+    if (home && home.style.display !== 'none') renderHomeGrid();
+});
 function renderHomeGrid() {
     const box = document.getElementById('homeCards');
     if (!box) return;
-    fillCards(box, selActive() ? allDeals.filter(matchSel) : mixByStore(allDeals));
+    fillCards(box, selActive() ? homeOrder(allDeals.filter(matchSel)) : mixByStore(homeOrder(allDeals)));
 }
 function renderHome() { renderHomeStores(); renderHomeCats(); renderHomeBanners(); renderHomeDeals(); renderHomeGrid(); }
 
@@ -823,8 +847,9 @@ let defaultGlobalCategories = [
     { name: 'الألعاب', subsList: ['الكل', 'ألعاب جماعية', 'ألعاب ورقية وألغاز', 'ألعاب تعليمية وإبداعية', 'ألعاب تسلية'] },
     { name: 'الصحة والتغذية', subsList: ['الكل', 'فيتامينات ومكملات', 'عناية صحية', 'أجهزة صحية'] },
     { name: 'الحيوانات الأليفة', subsList: ['الكل', 'مستلزمات القطط', 'مستلزمات الكلاب', 'طيور وأسماك'] },
+    { name: 'الرياضة', subsList: ['الكل', 'أدوات رياضية', 'ملابس وأحذية رياضية', 'كرات وألعاب ملاعب', 'دراجات وسكوترات'] },
     { name: 'قسم الرجال', subsList: ['الكل', 'مستلزمات رجالية', 'ملابس وإكسسوارات'] },
-    { name: 'قسم النساء', subsList: ['الكل', 'ملابس وحقائب', 'مجوهرات وساعات'] },
+    { name: 'قسم النساء', subsList: ['الكل', 'ملابس وحقائب', 'مجوهرات وساعات', 'أحذية'] },
     { name: 'العناية والجمال', subsList: ['الكل', 'أجهزة تجميل وشعر', 'مكياج وعناية', 'العناية بالفم والأسنان'] },
     { name: 'المطابخ', subsList: ['الكل', 'أجهزة تحضير الطعام', 'أدوات ومستلزمات', 'قدور ومقالي'] },
     { name: 'أدوات المنزل', subsList: ['الكل', 'منظفات', 'أدوات تنظيف وترتيب', 'أدوات منزلية', 'أثاث وتنظيم'] },
@@ -864,7 +889,8 @@ function renderStoreCategories(categories, gridId = 'storeCategoriesGrid') {
         'الأجهزة المنزلية': { color: '#546E7A', icon: 'fa-plug' },
         'الألعاب': { color: '#F4511E', icon: 'fa-dice' },
         'الصحة والتغذية': { color: '#2E7D32', icon: 'fa-capsules' },
-        'الحيوانات الأليفة': { color: '#A1887F', icon: 'fa-paw' }
+        'الحيوانات الأليفة': { color: '#A1887F', icon: 'fa-paw' },
+        'الرياضة': { color: '#1E88E5', icon: 'fa-futbol' }
     };
     
     const fallbackColors = ['#ff9f43', '#00d2d3', '#5f27cd', '#ff6b6b', '#10ac84'];
