@@ -44,11 +44,10 @@ function stripAmazonCommerce(item) {
 const NO_IMG = 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="300" height="300" viewBox="0 0 300 300"><rect width="300" height="300" fill="#eef1f4"/><g fill="none" stroke="#9aa5b1" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"><rect x="85" y="100" width="130" height="100" rx="12"/><circle cx="125" cy="138" r="12"/><path d="M95 190l40-36 30 26 20-16 25 26"/></g></svg>');
 // أمازون: لا نعرض صورة المنتج إلا عبر Creators API (رد دعم أمازون 2026-11-30) - أيقونة محايدة بدلها
 const AMZ_IMG = 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="300" height="300" viewBox="0 0 300 300"><rect width="300" height="300" fill="#fff7ec"/><g fill="none" stroke="#e08a1e" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"><path d="M95 120h110l12 110a8 8 0 0 1-8 9H91a8 8 0 0 1-8-9z"/><path d="M122 140v-12a28 28 0 0 1 56 0v12"/></g></svg>');
-// إخفاء صور المنتجات: متجر (metadata/stores/<id>/hideImages) أو قسم رئيسي من القائمة، ونعرض شعار المتجر (أو اسمه) بدل الصورة
-const HIDE_IMG_CATEGORIES = ['قسم النساء'];
+// إخفاء صور المنتجات لمتجر (metadata/stores/<id>/hideImages)، ونعرض شعار المتجر (أو اسمه) بدل الصورة
 function imageHidden(item) {
     const m = (window.appStoresMeta || {})[item.store] || {};
-    return !!m.hideImages || HIDE_IMG_CATEGORIES.includes(item.main_category);
+    return !!m.hideImages;
 }
 const _storeImgCache = {};
 function storeImg(storeId) {
