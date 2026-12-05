@@ -895,3 +895,6 @@ input:focus-visible, textarea:focus-visible, select:focus-visible { outline-offs
 
 
 .cards-more { grid-column: 1 / -1; justify-self: center; margin: 14px 0 4px; padding: 11px 34px; border-radius: 999px; border: 1px solid var(--primary-color); background: transparent; color: var(--primary-color); font-family: inherit; font-weight: 700; font-size: 14px; cursor: pointer; }
+
+/* بدون المربع الرمادي عند اللمس بالجوال */
+* { -webkit-tap-highlight-color: transparent; }

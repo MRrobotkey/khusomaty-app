@@ -562,7 +562,7 @@ function refreshCatSelection() {
 // الرئيسية بدون تصنيف: نوزّع المنتجات بالتناوب بين المتاجر (منتج من كل متجر بالدور) حتى ما يسيطر متجر، ونطبق سقف homeLimit
 // (اختياري لكل متجر من metadata/stores/<id>/homeLimit). صفحة المتجر وفلتر التصنيف يعرضون كل شي.
 function fmtCount(n) { n = Number(n) || 0; return n >= 1000 ? (n / 1000).toFixed(n >= 10000 ? 0 : 1).replace(/\.0$/, '') + 'k' : String(n); }
-function mixByStore(items) {
+function mixByStore(items, noCap) {
     const meta = window.appStoresMeta || {}, groups = new Map(), taken = {};
     items.forEach(d => { if (!groups.has(d.store)) groups.set(d.store, []); groups.get(d.store).push(d); });
     const out = [];
@@ -570,7 +570,7 @@ function mixByStore(items) {
     for (let round = 0; added; round++) {
         added = false;
         for (const [store, list] of groups) {
-            const cap = Number((meta[store] || {}).homeLimit) || Infinity;
+            const cap = (!noCap && Number((meta[store] || {}).homeLimit)) || Infinity;
             if (round < list.length && (taken[store] || 0) < cap) { out.push(list[round]); taken[store] = (taken[store] || 0) + 1; added = true; }
         }
     }
@@ -599,6 +599,14 @@ document.addEventListener('visibilitychange', () => {
     const home = document.getElementById('homeView');
     if (home && home.style.display !== 'none') renderHomeGrid();
 });
+// صفحة 50%: ترتيب عشوائي مخلوط بين المتاجر، يتجدد عند فتحها لو مر 10 دقائق على آخر خلط
+const deals50Rank = new Map();
+let deals50At = 0;
+function deals50Order(items) {
+    if (Date.now() - deals50At >= 600000) { deals50Rank.clear(); deals50At = Date.now(); }
+    items.forEach(d => { if (!deals50Rank.has(d.id)) deals50Rank.set(d.id, Math.random()); });
+    return mixByStore(items.slice().sort((a, b) => deals50Rank.get(a.id) - deals50Rank.get(b.id)), true);
+}
 function renderHomeGrid() {
     const box = document.getElementById('homeCards');
     if (!box) return;
@@ -920,7 +928,7 @@ function filterByDealType(type) {
     document.getElementById('searchSuggestions').style.display = 'none'; // إخفاء الاقتراحات
     
     if (type === '50plus') {
-        filtered = allDeals.filter(d => getDisc(d) >= 50);
+        filtered = deals50Order(allDeals.filter(d => getDisc(d) >= 50));
         title = "خصم 50% فأكثر";
     } 
     else if (type === 'best') {
