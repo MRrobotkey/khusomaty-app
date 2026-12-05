@@ -98,7 +98,7 @@ let appCategories = [
     { name: 'الصحة والتغذية', subsList: ['الكل', 'فيتامينات ومكملات', 'عناية صحية', 'أجهزة صحية'] },
     { name: 'الحيوانات الأليفة', subsList: ['الكل', 'مستلزمات القطط', 'مستلزمات الكلاب', 'طيور وأسماك'] },
     { name: 'الرياضة', subsList: ['الكل', 'أدوات رياضية', 'ملابس وأحذية رياضية', 'كرات وألعاب ملاعب', 'دراجات وسكوترات'] },
-    { name: 'قسم الرجال', subsList: ['الكل', 'مستلزمات رجالية', 'ملابس وإكسسوارات'] },
+    { name: 'قسم الرجال', subsList: ['الكل', 'مستلزمات رجالية', 'ملابس وإكسسوارات', 'أحذية'] },
     { name: 'قسم النساء', subsList: ['الكل', 'ملابس وحقائب', 'مجوهرات وساعات', 'أحذية'] },
     { name: 'العناية والجمال', subsList: ['الكل', 'أجهزة تجميل وشعر', 'مكياج وعناية', 'العناية بالفم والأسنان'] },
     { name: 'المطابخ', subsList: ['الكل', 'أجهزة تحضير الطعام', 'أدوات ومستلزمات', 'قدور ومقالي'] },
@@ -630,7 +630,9 @@ function openStorePage(storeId) {
 function renderStorePage() {
     const items = allDeals.filter(d => d.store === storePageId);
     const strip = document.getElementById('storeCatsStrip');
-    const cats = categoriesOf(items);
+    const order = ['قسم الرجال', 'قسم النساء', 'قسم الأطفال'];
+    const rank = c => { const i = order.indexOf(c); return i < 0 ? order.length : i; };
+    const cats = categoriesOf(items).sort((a, b) => rank(a) - rank(b));
     if (storePageCat && !cats.includes(storePageCat)) storePageCat = null;
     if (strip) {
         strip.style.display = cats.length > 1 ? 'flex' : 'none';
@@ -855,7 +857,7 @@ let defaultGlobalCategories = [
     { name: 'الصحة والتغذية', subsList: ['الكل', 'فيتامينات ومكملات', 'عناية صحية', 'أجهزة صحية'] },
     { name: 'الحيوانات الأليفة', subsList: ['الكل', 'مستلزمات القطط', 'مستلزمات الكلاب', 'طيور وأسماك'] },
     { name: 'الرياضة', subsList: ['الكل', 'أدوات رياضية', 'ملابس وأحذية رياضية', 'كرات وألعاب ملاعب', 'دراجات وسكوترات'] },
-    { name: 'قسم الرجال', subsList: ['الكل', 'مستلزمات رجالية', 'ملابس وإكسسوارات'] },
+    { name: 'قسم الرجال', subsList: ['الكل', 'مستلزمات رجالية', 'ملابس وإكسسوارات', 'أحذية'] },
     { name: 'قسم النساء', subsList: ['الكل', 'ملابس وحقائب', 'مجوهرات وساعات', 'أحذية'] },
     { name: 'العناية والجمال', subsList: ['الكل', 'أجهزة تجميل وشعر', 'مكياج وعناية', 'العناية بالفم والأسنان'] },
     { name: 'المطابخ', subsList: ['الكل', 'أجهزة تحضير الطعام', 'أدوات ومستلزمات', 'قدور ومقالي'] },
