@@ -73,6 +73,11 @@ function getDisc(item) {
 
 // المتغيرات العالمية
 let allDeals = [];
+// الألعاب الإلكترونية: ما تدخل خلط الرئيسية ولا العروض (عشان ما تتداخل مع الأجهزة والملابس)؛ تظهر بس لو اختار الزائر قسمها
+const GAMES_MAIN = 'الألعاب الإلكترونية';
+let gameDeals = [];
+const poolWithGames = () => allDeals.concat(gameDeals);
+const dealsOfCat = c => (c === GAMES_MAIN ? gameDeals : allDeals);
 let userFavorites = new Set();
 let userInterests = {};
 let isShowingFavorites = false;
@@ -81,6 +86,7 @@ let currentMainCategory = 'all';
 let activeSubCategories = new Set();
 
 let appCategories = [
+    { name: 'الألعاب الإلكترونية', subsList: ['الكل', 'ألعاب PC', 'ألعاب بلايستيشن', 'ألعاب إكسبوكس'] },
     { name: 'الإلكترونيات', subsList: ['الكل', 'جوالات وملحقاته', 'باور بانك', 'راوترات ومقويات شبكة', 'كاميرات وعدسات', 'تلفزيونات', 'ملحقات إلكترونية', 'لابتوبات', 'لابتوبات قيمنق'] },
     { name: 'قيمنق', subsList: ['الكل', 'أجهزة الكونسول', 'ملحقات قيمنق', 'شاشات قيمنق', 'ألعاب فيديو', 'لابتوبات قيمنق'] },
     { name: 'البي سي', subsList: ['الكل', 'قطع الكمبيوتر', 'ملحقات الكمبيوتر'] },
@@ -263,7 +269,7 @@ function toggleFavoritesView() {
     document.getElementById('searchSuggestions').style.display = 'none';
     
     if (window.closeProductModal) window.closeProductModal();
-    let favItems = allDeals.filter(d => userFavorites.has(d.id));
+    let favItems = poolWithGames().filter(d => userFavorites.has(d.id));
     showProductsView('مفضلتي');
     renderGrid(favItems);
     document.querySelector('.filter-btn').style.display = 'none';
@@ -360,6 +366,8 @@ async function fetchAllData() {
 
         // إزالة التكرار
         allDeals = Array.from(new Map(allDeals.map(item => [item.id || item.product_url, item])).values());
+        gameDeals = allDeals.filter(d => d.main_category === GAMES_MAIN);
+        allDeals = allDeals.filter(d => d.main_category !== GAMES_MAIN);
         
     } catch (e) {
         console.error(e);
@@ -521,7 +529,8 @@ function renderHomeStores() {
     if (!grid) return;
     enableDragScroll(grid);
     grid.innerHTML = Object.keys(window.appStoresMeta || {})
-        .filter(id => id !== 'all' && !window.appStoresMeta[id].isHidden)
+        
+        .filter(id => id !== 'all' && !window.appStoresMeta[id].isHidden && !window.appStoresMeta[id].hideFromStrip)
         .map(id => {
             const meta = window.appStoresMeta[id];
             const label = meta.label || id;
@@ -542,7 +551,7 @@ function chipsHtml(cats, active, handler) {
 function renderHomeCats() {
     const el = document.getElementById('homeCatsStrip');
     if (!el) return;
-    const cats = categoriesOf(allDeals);
+    const cats = categoriesOf(poolWithGames());
     enableDragScroll(el);
     el.innerHTML = chipsHtml(cats, selMains, 'toggleHomeCategory');
     addScrollArrows(el);
@@ -610,7 +619,7 @@ function deals50Order(items) {
 function renderHomeGrid() {
     const box = document.getElementById('homeCards');
     if (!box) return;
-    fillCards(box, selActive() ? homeOrder(allDeals.filter(matchSel)) : mixByStore(homeOrder(allDeals)));
+    fillCards(box, selActive() ? homeOrder(poolWithGames().filter(matchSel)) : mixByStore(homeOrder(allDeals)));
 }
 function renderHome() { renderHomeStores(); renderHomeCats(); renderHomeBanners(); renderHomeDeals(); renderHomeGrid(); }
 
@@ -732,7 +741,7 @@ function filterByCategory(category) {
     activeSubCategories.clear();
     document.getElementById('searchSuggestions').style.display = 'none';
     
-    let filtered = allDeals.filter(d => d.main_category === category || (d.name && d.name.includes(category)));
+    let filtered = dealsOfCat(category).filter(d => d.main_category === category || (d.name && d.name.includes(category)));
     if (currentStore !== 'all') {
         filtered = filtered.filter(d => d.store === currentStore);
     }
@@ -766,7 +775,7 @@ function toggleSubCategory(subCategory) {
     renderInlineSubCategories();
     
     // Filter deals
-    let filtered = allDeals.filter(d => d.main_category === currentMainCategory || (d.name && d.name.includes(currentMainCategory)));
+    let filtered = dealsOfCat(currentMainCategory).filter(d => d.main_category === currentMainCategory || (d.name && d.name.includes(currentMainCategory)));
     if (currentStore !== 'all') {
         filtered = filtered.filter(d => d.store === currentStore);
     }
@@ -840,6 +849,7 @@ function filterByBrand(brand) {
 
 // Global default categories backup
 let defaultGlobalCategories = [
+    { name: 'الألعاب الإلكترونية', subsList: ['الكل', 'ألعاب PC', 'ألعاب بلايستيشن', 'ألعاب إكسبوكس'] },
     { name: 'الإلكترونيات', subsList: ['الكل', 'جوالات وملحقاته', 'باور بانك', 'راوترات ومقويات شبكة', 'كاميرات وعدسات', 'تلفزيونات', 'ملحقات إلكترونية', 'لابتوبات', 'لابتوبات قيمنق'] },
     { name: 'قيمنق', subsList: ['الكل', 'أجهزة الكونسول', 'ملحقات قيمنق', 'شاشات قيمنق', 'ألعاب فيديو', 'لابتوبات قيمنق'] },
     { name: 'البي سي', subsList: ['الكل', 'قطع الكمبيوتر', 'ملحقات الكمبيوتر'] },
@@ -1092,7 +1102,7 @@ function submitSearch(event) {
 }
 
 function openProductById(id) {
-    const item = allDeals.find(d => d.id === id);
+    const item = poolWithGames().find(d => d.id === id);
     if (item) openProductModal(item);
 }
 
@@ -1100,7 +1110,7 @@ function executeSearch(productId) {
     document.getElementById('searchInput').value = '';
     document.getElementById('searchSuggestions').style.display = 'none';
     
-    const item = allDeals.find(d => d.id === productId);
+    const item = poolWithGames().find(d => d.id === productId);
     if(item) {
         openProductModal(item);
     }
@@ -1631,7 +1641,7 @@ function catTree() {
         const cs = sm && sm.categories;
         (Array.isArray(cs) ? cs : Object.values(cs || {})).forEach(c => { if (c) add(c.name, Array.isArray(c.subsList) ? c.subsList : Object.values(c.subsList || {})); });
     });
-    allDeals.forEach(d => {
+    poolWithGames().forEach(d => {
         add(d.main_category, [d.sub_category]);
         counts.main[d.main_category] = (counts.main[d.main_category] || 0) + 1;
         const k = d.main_category + '|' + d.sub_category; counts.sub[k] = (counts.sub[k] || 0) + 1;
@@ -1670,7 +1680,7 @@ function renderCatDrawer() {
             <button type="button" class="cat-expand" onclick="toggleDrawerExpand(${attr(m)})" aria-label="الفروع"><i class="fa-solid fa-chevron-down"></i></button></div>
             <div class="cat-subs">${subsHtml}</div></div>`;
     }).join('');
-    const total = selActive() ? allDeals.filter(matchSel).length : allDeals.length;
+    const total = selActive() ? poolWithGames().filter(matchSel).length : allDeals.length;
     const btn = document.getElementById('catApplyBtn');
     if (btn) btn.textContent = selActive() ? `عرض ${total} منتج` : 'عرض كل المنتجات';
 }
