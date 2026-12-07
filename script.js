@@ -407,9 +407,11 @@ function createCardHTML(item) {
     let storeBadge = '';
     if (window.appStoresMeta && window.appStoresMeta[item.store]) {
         let meta = window.appStoresMeta[item.store];
-        storeBadge = /^#[0-9a-fA-F]{6}$/.test(meta.color || '')
-            ? `<div class="badge-custom" style="background:${meta.color}">${esc(meta.label || item.store)}</div>`
-            : `<div class="${esc(meta.cssClass || 'noon-badge-logo')}">${esc(meta.label || item.store)}</div>`;
+        const hexOk = v => /^#[0-9a-fA-F]{6}$/.test(v || '');
+        const txt = hexOk(meta.textColor) ? `color:${meta.textColor};` : '';      // لون خط اسم المتجر (اختياري من الأدمن)
+        storeBadge = hexOk(meta.color)
+            ? `<div class="badge-custom" style="background:${meta.color};${txt}">${esc(meta.label || item.store)}</div>`
+            : `<div class="${esc(meta.cssClass || 'noon-badge-logo')}"${txt ? ` style="${txt}"` : ''}>${esc(meta.label || item.store)}</div>`;
     } else {
         storeBadge = item.store === 'amazon' 
             ? '<div class="amazon-badge-logo">AMAZON</div>' 
