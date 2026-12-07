@@ -87,8 +87,8 @@ let activeSubCategories = new Set();
 
 let appCategories = [
     { name: 'الألعاب الإلكترونية', subsList: ['الكل', 'ألعاب PC', 'ألعاب بلايستيشن', 'ألعاب إكسبوكس'] },
-    { name: 'الإلكترونيات', subsList: ['الكل', 'جوالات وملحقاته', 'باور بانك', 'راوترات ومقويات شبكة', 'كاميرات وعدسات', 'تلفزيونات', 'ملحقات إلكترونية', 'لابتوبات', 'لابتوبات قيمنق'] },
-    { name: 'قيمنق', subsList: ['الكل', 'أجهزة الكونسول', 'ملحقات قيمنق', 'شاشات قيمنق', 'ألعاب فيديو', 'لابتوبات قيمنق'] },
+    { name: 'الإلكترونيات', subsList: ['الكل', 'جوالات وملحقاته', 'سماعات أذن', 'سماعات رأس', 'مكبرات صوت', 'باور بانك', 'راوترات ومقويات شبكة', 'كاميرات وعدسات', 'تلفزيونات', 'ملحقات إلكترونية', 'لابتوبات', 'لابتوبات قيمنق'] },
+    { name: 'قيمنق', subsList: ['الكل', 'أجهزة الكونسول', 'سماعات قيمنق', 'ملحقات قيمنق', 'شاشات قيمنق', 'ألعاب فيديو', 'لابتوبات قيمنق'] },
     { name: 'البي سي', subsList: ['الكل', 'قطع الكمبيوتر', 'ملحقات الكمبيوتر'] },
     { name: 'كراسي ومكاتب', subsList: ['الكل', 'كراسي مكتب', 'كراسي قيمنق', 'مكاتب وطاولات'] },
     { name: 'كاميرات مراقبة', subsList: ['الكل', 'كاميرات منزلية', 'كاميرات خارجية', 'ملحقات المراقبة'] },
@@ -103,15 +103,15 @@ let appCategories = [
     { name: 'الألعاب', subsList: ['الكل', 'ألعاب جماعية', 'ألعاب ورقية وألغاز', 'ألعاب تعليمية وإبداعية', 'ألعاب تسلية'] },
     { name: 'الصحة والتغذية', subsList: ['الكل', 'فيتامينات ومكملات', 'عناية صحية', 'أجهزة صحية'] },
     { name: 'الحيوانات الأليفة', subsList: ['الكل', 'مستلزمات القطط', 'مستلزمات الكلاب', 'طيور وأسماك'] },
-    { name: 'الرياضة', subsList: ['الكل', 'أدوات رياضية', 'ملابس وأحذية رياضية', 'كرات وألعاب ملاعب', 'دراجات وسكوترات'] },
-    { name: 'قسم الرجال', subsList: ['الكل', 'مستلزمات رجالية', 'ملابس وإكسسوارات', 'أحذية'] },
-    { name: 'قسم النساء', subsList: ['الكل', 'ملابس وحقائب', 'مجوهرات وساعات', 'أحذية'] },
+    { name: 'الرياضة', subsList: ['الكل', 'أدوات رياضية', 'تيشيرتات وقمصان', 'جاكيتات وهوديز', 'بناطيل وشورتات', 'قبعات', 'أحذية', 'شنط ومحافظ', 'ملابس سباحة', 'ملابس وأحذية رياضية', 'كرات وألعاب ملاعب', 'دراجات وسكوترات'] },
+    { name: 'قسم الرجال', subsList: ['الكل', 'تيشيرتات وقمصان', 'جاكيتات وهوديز', 'بناطيل وشورتات', 'قبعات', 'ملابس سباحة', 'شنط ومحافظ', 'أحذية', 'مستلزمات رجالية', 'ملابس وإكسسوارات'] },
+    { name: 'قسم النساء', subsList: ['الكل', 'تيشيرتات وقمصان', 'جاكيتات وهوديز', 'بناطيل وشورتات', 'فساتين وتنانير', 'قبعات', 'ملابس سباحة', 'شنط ومحافظ', 'أحذية', 'مجوهرات وساعات', 'ملابس وحقائب'] },
     { name: 'العناية والجمال', subsList: ['الكل', 'أجهزة تجميل وشعر', 'مكياج وعناية', 'العناية بالفم والأسنان'] },
     { name: 'المطابخ', subsList: ['الكل', 'أجهزة تحضير الطعام', 'أدوات ومستلزمات', 'قدور ومقالي'] },
     { name: 'أدوات المنزل', subsList: ['الكل', 'منظفات', 'أدوات تنظيف وترتيب', 'أدوات منزلية', 'أثاث وتنظيم'] },
     { name: 'قسم المكاتب', subsList: ['الكل', 'أجهزة مكتبية', 'قرطاسية وأدوات'] },
     { name: 'قسم الديكورات', subsList: ['الكل', 'إضاءة ذكية وليدات', 'تحف ولوحات', 'مفروشات ومعطرات'] },
-    { name: 'قسم الأطفال', subsList: ['الكل', 'ملابس ومواليد', 'شنط وإكسسوارات', 'ألعاب أطفال', 'مستلزمات العناية', 'عربات وكراسي'] }
+    { name: 'قسم الأطفال', subsList: ['الكل', 'تيشيرتات وقمصان', 'جاكيتات وهوديز', 'بناطيل وشورتات', 'فساتين وتنانير', 'قبعات', 'ملابس سباحة', 'شنط ومحافظ', 'أحذية', 'ملابس ومواليد', 'شنط وإكسسوارات', 'ألعاب أطفال', 'مستلزمات العناية', 'عربات وكراسي'] }
 ];
 
 // تهيئة النظام
@@ -406,7 +406,9 @@ function createCardHTML(item) {
     const imgUrl = itemImg(item);
 
     let storeBadge = '';
-    if (window.appStoresMeta && window.appStoresMeta[item.store]) {
+    if (((window.appStoresMeta || {})[item.store] || {}).noName) {
+        // متجر بدون اسم (metadata/stores/<id>/noName): ما نعرض له أي تسمية
+    } else if (window.appStoresMeta && window.appStoresMeta[item.store]) {
         let meta = window.appStoresMeta[item.store];
         const hexOk = v => /^#[0-9a-fA-F]{6}$/.test(v || '');
         const txt = hexOk(meta.textColor) ? `color:${meta.textColor};` : '';      // لون خط اسم المتجر (اختياري من الأدمن)
@@ -431,7 +433,7 @@ function createCardHTML(item) {
             </div>
             
             <div class="product-info">
-                ${item.brand && item.brand !== 'ماركة عامة' ? `<div class="card-brand">${esc(item.brand)}</div>` : ''}
+                ${item.brand && item.brand !== 'ماركة عامة' && item.brand !== 'عام' ? `<div class="card-brand">${esc(item.brand)}</div>` : ''}
                 <div class="product-title">${esc(item.name)}</div>
                 ${Number(item.rating) > 0 ? `<div class="card-rating" aria-label="التقييم ${esc(Number(item.rating).toFixed(1))}"><i class="fa-solid fa-star"></i> ${esc(Number(item.rating).toFixed(1))}${Number(item.reviews_count) > 0 ? ` <span>(${esc(fmtCount(item.reviews_count))})</span>` : ''}</div>` : ''}
                 <div class="price-container">
@@ -533,7 +535,7 @@ function renderHomeStores() {
     enableDragScroll(grid);
     grid.innerHTML = Object.keys(window.appStoresMeta || {})
         
-        .filter(id => id !== 'all' && !window.appStoresMeta[id].isHidden && !window.appStoresMeta[id].hideFromStrip)
+        .filter(id => id !== 'all' && !window.appStoresMeta[id].isHidden && !window.appStoresMeta[id].hideFromStrip && !window.appStoresMeta[id].noName)
         .map(id => {
             const meta = window.appStoresMeta[id];
             const label = meta.label || id;
@@ -855,8 +857,8 @@ function filterByBrand(brand) {
 // Global default categories backup
 let defaultGlobalCategories = [
     { name: 'الألعاب الإلكترونية', subsList: ['الكل', 'ألعاب PC', 'ألعاب بلايستيشن', 'ألعاب إكسبوكس'] },
-    { name: 'الإلكترونيات', subsList: ['الكل', 'جوالات وملحقاته', 'باور بانك', 'راوترات ومقويات شبكة', 'كاميرات وعدسات', 'تلفزيونات', 'ملحقات إلكترونية', 'لابتوبات', 'لابتوبات قيمنق'] },
-    { name: 'قيمنق', subsList: ['الكل', 'أجهزة الكونسول', 'ملحقات قيمنق', 'شاشات قيمنق', 'ألعاب فيديو', 'لابتوبات قيمنق'] },
+    { name: 'الإلكترونيات', subsList: ['الكل', 'جوالات وملحقاته', 'سماعات أذن', 'سماعات رأس', 'مكبرات صوت', 'باور بانك', 'راوترات ومقويات شبكة', 'كاميرات وعدسات', 'تلفزيونات', 'ملحقات إلكترونية', 'لابتوبات', 'لابتوبات قيمنق'] },
+    { name: 'قيمنق', subsList: ['الكل', 'أجهزة الكونسول', 'سماعات قيمنق', 'ملحقات قيمنق', 'شاشات قيمنق', 'ألعاب فيديو', 'لابتوبات قيمنق'] },
     { name: 'البي سي', subsList: ['الكل', 'قطع الكمبيوتر', 'ملحقات الكمبيوتر'] },
     { name: 'كراسي ومكاتب', subsList: ['الكل', 'كراسي مكتب', 'كراسي قيمنق', 'مكاتب وطاولات'] },
     { name: 'كاميرات مراقبة', subsList: ['الكل', 'كاميرات منزلية', 'كاميرات خارجية', 'ملحقات المراقبة'] },
@@ -871,15 +873,15 @@ let defaultGlobalCategories = [
     { name: 'الألعاب', subsList: ['الكل', 'ألعاب جماعية', 'ألعاب ورقية وألغاز', 'ألعاب تعليمية وإبداعية', 'ألعاب تسلية'] },
     { name: 'الصحة والتغذية', subsList: ['الكل', 'فيتامينات ومكملات', 'عناية صحية', 'أجهزة صحية'] },
     { name: 'الحيوانات الأليفة', subsList: ['الكل', 'مستلزمات القطط', 'مستلزمات الكلاب', 'طيور وأسماك'] },
-    { name: 'الرياضة', subsList: ['الكل', 'أدوات رياضية', 'ملابس وأحذية رياضية', 'كرات وألعاب ملاعب', 'دراجات وسكوترات'] },
-    { name: 'قسم الرجال', subsList: ['الكل', 'مستلزمات رجالية', 'ملابس وإكسسوارات', 'أحذية'] },
-    { name: 'قسم النساء', subsList: ['الكل', 'ملابس وحقائب', 'مجوهرات وساعات', 'أحذية'] },
+    { name: 'الرياضة', subsList: ['الكل', 'أدوات رياضية', 'تيشيرتات وقمصان', 'جاكيتات وهوديز', 'بناطيل وشورتات', 'قبعات', 'أحذية', 'شنط ومحافظ', 'ملابس سباحة', 'ملابس وأحذية رياضية', 'كرات وألعاب ملاعب', 'دراجات وسكوترات'] },
+    { name: 'قسم الرجال', subsList: ['الكل', 'تيشيرتات وقمصان', 'جاكيتات وهوديز', 'بناطيل وشورتات', 'قبعات', 'ملابس سباحة', 'شنط ومحافظ', 'أحذية', 'مستلزمات رجالية', 'ملابس وإكسسوارات'] },
+    { name: 'قسم النساء', subsList: ['الكل', 'تيشيرتات وقمصان', 'جاكيتات وهوديز', 'بناطيل وشورتات', 'فساتين وتنانير', 'قبعات', 'ملابس سباحة', 'شنط ومحافظ', 'أحذية', 'مجوهرات وساعات', 'ملابس وحقائب'] },
     { name: 'العناية والجمال', subsList: ['الكل', 'أجهزة تجميل وشعر', 'مكياج وعناية', 'العناية بالفم والأسنان'] },
     { name: 'المطابخ', subsList: ['الكل', 'أجهزة تحضير الطعام', 'أدوات ومستلزمات', 'قدور ومقالي'] },
     { name: 'أدوات المنزل', subsList: ['الكل', 'منظفات', 'أدوات تنظيف وترتيب', 'أدوات منزلية', 'أثاث وتنظيم'] },
     { name: 'قسم المكاتب', subsList: ['الكل', 'أجهزة مكتبية', 'قرطاسية وأدوات'] },
     { name: 'قسم الديكورات', subsList: ['الكل', 'إضاءة ذكية وليدات', 'تحف ولوحات', 'مفروشات ومعطرات'] },
-    { name: 'قسم الأطفال', subsList: ['الكل', 'ملابس ومواليد', 'شنط وإكسسوارات', 'ألعاب أطفال', 'مستلزمات العناية', 'عربات وكراسي'] }
+    { name: 'قسم الأطفال', subsList: ['الكل', 'تيشيرتات وقمصان', 'جاكيتات وهوديز', 'بناطيل وشورتات', 'فساتين وتنانير', 'قبعات', 'ملابس سباحة', 'شنط ومحافظ', 'أحذية', 'ملابس ومواليد', 'شنط وإكسسوارات', 'ألعاب أطفال', 'مستلزمات العناية', 'عربات وكراسي'] }
 ];
 
 
@@ -1414,7 +1416,8 @@ window.openReportModal = function() {
     const u = safeUrl(reportItem.image_url || reportItem.image || '');
     if (u) img.src = u; else img.removeAttribute('src');
     document.getElementById('reportName').textContent = reportItem.name || reportItem.title || 'منتج';
-    document.getElementById('reportStore').textContent = (window.appStoresMeta && window.appStoresMeta[reportItem.store] && window.appStoresMeta[reportItem.store].label) || reportItem.store || '';
+    const reportMeta = (window.appStoresMeta || {})[reportItem.store] || {};
+    document.getElementById('reportStore').textContent = reportMeta.noName ? '' : reportMeta.label || reportItem.store || '';
     document.getElementById('reportModal').classList.add('active');
 };
 window.closeReportModal = function() {
@@ -1604,6 +1607,10 @@ function scoreToken(doc, variants) {
 function searchDeals(query) {
     const toks = normSearch(query).split(' ').filter(Boolean);
     if (!toks.length) return [];
+    // متجر بدون اسم: البحث بأحد أسمائه (searchAlias) يطلّع منتجاته
+    const whole = toks.join('');
+    const hidden = Object.entries(window.appStoresMeta || {}).find(([, m]) => m.noName && Object.values(m.searchAlias || {}).some(a => normSearch(a).replace(/ /g, '') === whole));
+    if (hidden) return allDeals.filter(d => d.store === hidden[0]);
     const vars = toks.map(searchVariants);
     const scored = allDeals.map((d, idx) => {
         const doc = searchDoc(d);
