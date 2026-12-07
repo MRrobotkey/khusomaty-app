@@ -135,7 +135,8 @@ async function initApp() {
     
     // بناء المتاجر وعرض المنتجات
     renderHome();
-    
+    if (window.PAGE_CAT) toggleHomeCategory(window.PAGE_CAT);   // صفحة قسم (مثل /perfumes): نفس الموقع والقسم مختار
+
     // بدء خوارزمية الإشعارات
     startSmartNotifications();
     if (typeof startNotifications === 'function') startNotifications();
@@ -563,6 +564,8 @@ function toggleHomeCategory(c) {
     refreshCatSelection();
 }
 function refreshCatSelection() {
+    const head = document.getElementById('pageHead');
+    if (head) head.style.display = selMains.has(window.PAGE_CAT) ? '' : 'none';
     syncHomeCat();
     renderActiveCatsBar();
     renderHomeCats();
