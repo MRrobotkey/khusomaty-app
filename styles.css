@@ -808,7 +808,7 @@ input:focus-visible, textarea:focus-visible, select:focus-visible { outline-offs
 .tile-logo img { max-width: 100%; max-height: 100%; object-fit: contain; }
 .logo-noon { display: flex; align-items: center; justify-content: center; width: 68px; height: 68px; border-radius: 16px; background: #FEE000; color: #000; font-weight: 900; font-size: 20px; }
 .logo-letter { display: flex; align-items: center; justify-content: center; width: 60px; height: 60px; border-radius: 50%; background: var(--primary-soft); color: var(--primary-color); font-weight: 900; font-size: 28px; }
-#storeCatsStrip { margin-bottom: 12px; }
+#storeCatsStrip, #storeSubsStrip { margin-bottom: 12px; }
 .card-brand { font-size: 10px; font-weight: 700; color: var(--primary-color); margin: 0 0 3px 0; opacity: .85; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .cards-sentinel { grid-column: 1 / -1; height: 1px; }
 .nav-50 { display: inline-flex; align-items: center; justify-content: center; min-width: 30px; height: 22px; padding: 0 5px; border-radius: 7px; border: 2px solid currentColor; font-size: 12px; font-weight: 900; line-height: 1; letter-spacing: -.3px; }
