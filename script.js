@@ -1283,6 +1283,7 @@ window.secretAdminDoor = function() {
 // الضغط على الشعار: يرجّعك للرئيسية ويحدّث التطبيق لآخر نسخة (بدون ما تقفله وتفتحه). التأخير القصير يخلي ضغطات الباب السري (5 ضغطات) تشتغل
 let brandRefreshTimer = null;
 window.brandTap = function() {
+    if (window.PAGE_CAT) { location.href = '/'; return; }   // من صفحة قسم (مثل /perfumes) للرئيسية
     secretAdminDoor();
     backToHome();
     clearTimeout(brandRefreshTimer);

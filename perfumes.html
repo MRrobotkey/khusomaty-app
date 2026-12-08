@@ -396,7 +396,7 @@
 
         <!-- ================= BOTTOM NAVIGATION BAR ================= -->
         <nav class="bottom-nav">
-            <button onclick="backToHome()" class="nav-item active" id="navHome">
+            <button onclick="window.PAGE_CAT ? location.href='/' : backToHome()" class="nav-item active" id="navHome">
                 <i class="fa-solid fa-house"></i>
                 <span>الرئيسية</span>
             </button>
@@ -423,7 +423,7 @@
     <script src="foryou.js?v=6"></script>
     <script src="notifications.js?v=4"></script>
     <script src="account.js?v=4"></script>
-    <script src="script.js?v=72"></script>
+    <script src="script.js?v=73"></script>
     <script>
         if ('serviceWorker' in navigator) {
             // لو نزلت نسخة جديدة والمستخدم داخل الموقع: يعيد التحميل مرة واحدة تلقائياً بدل ما يضطر يحدّث بنفسه
