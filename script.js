@@ -467,6 +467,7 @@ function createCardHTML(item) {
                         </div>
                     ` : ''}
                 </div>
+                ${couponFor(item) ? `<div class="card-code"><i class="fa-solid fa-ticket" aria-hidden="true"></i> كود <b dir="ltr">${esc(couponFor(item).code)}</b></div>` : ''}
             </div>
         </div>
     `;
@@ -555,7 +556,10 @@ function renderHomeStores() {
     const grid = document.getElementById('homeStoresGrid');
     if (!grid) return;
     enableDragScroll(grid);
-    grid.innerHTML = Object.keys(window.appStoresMeta || {})
+    const coupons = activeCoupons().length
+        ? `<button type="button" class="tile store-tile coupons-tile" onclick="openCouponsPage()" aria-label="كوبونات"><span class="tile-logo"><img src="assets/coupons.webp" alt=""></span><span>كوبونات</span></button><span class="strip-sep" aria-hidden="true"></span>`
+        : '';
+    grid.innerHTML = coupons + Object.keys(window.appStoresMeta || {})
         
         .filter(id => id !== 'all' && !window.appStoresMeta[id].isHidden && !window.appStoresMeta[id].hideFromStrip && !window.appStoresMeta[id].noName)
         .map(id => {
@@ -1535,6 +1539,8 @@ async function loadCoupons() {
             .filter(c => c && c.code && c.store && !c.isHidden)
             .sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
     } catch (e) { appCoupons = []; }
+    renderHomeStores();     // دائرة «كوبونات» والكود على الكروت تظهر حتى لو انرسمت الصفحة قبل وصول الكوبونات
+    if (allDeals.length) { renderHomeDeals(); renderHomeGrid(); }
 }
 // أحدث كوبون ساري لمتجر المنتج. أمازون مستبعد (سياستهم تمنع عرض الخصومات). يُفحص الانتهاء عند كل رسم للكرت
 function couponFor(item) {
@@ -1543,6 +1549,7 @@ function couponFor(item) {
     return appCoupons.find(c => c.store === item.store && Number(c.expires_at) > now) || null;
 }
 function couponLeftText(c) {
+    if (c.noExpiry) return '';
     const h = Math.max(1, Math.ceil((Number(c.expires_at) - Date.now()) / 3600000));
     return h < 24 ? 'ينتهي خلال ' + h + ' ساعة' : 'ينتهي خلال ' + Math.ceil(h / 24) + ' يوم';
 }
@@ -1550,8 +1557,31 @@ function couponStripHtml(item) {
     const c = couponFor(item);
     if (!c) return '';
     return `<button type="button" class="card-coupon" aria-label="نسخ كود الخصم ${esc(c.code)}" onclick="copyCoupon(event, ${attr(c.id)}, this)">
-        <span class="cpn-label"><i class="fa-solid fa-ticket" aria-hidden="true"></i> ${esc(c.note || 'كود خصم')} · ${esc(couponLeftText(c))}</span>
+        <span class="cpn-label"><i class="fa-solid fa-ticket" aria-hidden="true"></i> ${esc([c.note || 'كود خصم', couponLeftText(c)].filter(Boolean).join(' · '))}</span>
         <span class="cpn-row"><code dir="ltr">${esc(c.code)}</code><i class="fa-regular fa-copy" aria-hidden="true"></i></span></button>`;
+}
+function activeCoupons() {
+    const now = Date.now(), seen = new Set();
+    return appCoupons.filter(c => c.store !== 'amazon' && Number(c.expires_at) > now && !seen.has(c.store) && seen.add(c.store));
+}
+function openCouponsPage() {
+    isShowingFavorites = false;
+    document.getElementById('searchSuggestions').style.display = 'none';
+    const inlineCats = document.getElementById('inlineSubCategories');
+    if (inlineCats) inlineCats.style.display = 'none';
+    showProductsView('كوبونات الخصم');
+    const box = document.getElementById('cardsContainer');
+    box._fill = (box._fill || 0) + 1;     // يوقف أي دفعات منتجات سابقة
+    box.innerHTML = activeCoupons().map(c => {
+        const meta = (window.appStoresMeta || {})[c.store] || {};
+        const label = meta.label || c.store;
+        const hasDeals = allDeals.some(d => d.store === c.store);
+        return `<article class="coupon-box"><header><span class="coupon-logo">${storeLogoHtml(c.store, label, meta)}</span><h3>${esc(label)}</h3></header>
+            ${c.terms ? `<p>${esc(c.terms)}</p>` : ''}
+            ${couponStripHtml({ store: c.store })}
+            ${hasDeals ? `<button type="button" class="cards-more" onclick="openStorePage(${attr(c.store)})">عروض ${esc(label)}</button>` : ''}</article>`;
+    }).join('');
+    window.scrollTo(0, 0);
 }
 function copyCoupon(ev, id, btn) {
     ev.stopPropagation();

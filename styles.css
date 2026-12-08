@@ -898,3 +898,17 @@ input:focus-visible, textarea:focus-visible, select:focus-visible { outline-offs
 
 /* بدون المربع الرمادي عند اللمس بالجوال */
 * { -webkit-tap-highlight-color: transparent; }
+
+/* الكوبونات */
+.coupons-tile .tile-logo { padding: 0; }
+.coupons-tile .tile-logo img { width: 100%; height: 100%; object-fit: cover; }
+.strip-sep { flex: 0 0 2px; align-self: flex-start; height: 76px; border-radius: 2px; background: var(--card-border); }
+.card-code { margin-top: 4px; font-size: 11px; font-weight: 700; color: var(--primary-color); }
+.card-code b { letter-spacing: 1px; }
+.coupon-box { grid-column: 1 / -1; padding: 14px 16px; border: 1px solid var(--card-border); border-radius: 16px; background: var(--card-bg); text-align: right; }
+.coupon-box h3 { margin: 0; font-size: 17px; }
+.coupon-box header { display: flex; align-items: center; gap: 12px; }
+.coupon-logo { display: flex; align-items: center; justify-content: center; flex: 0 0 56px; width: 56px; height: 56px; border-radius: 50%; overflow: hidden; border: 2px solid var(--card-border); background: #fff; font-size: 28px; }
+.coupon-logo img { width: 100%; height: 100%; object-fit: contain; }
+.coupon-logo .logo-noon, .coupon-logo .logo-letter { width: 100%; height: 100%; border-radius: 50%; font-size: 15px; display: flex; align-items: center; justify-content: center; }
+.coupon-box p { margin: 6px 0 0; font-size: 13px; color: var(--text-muted); line-height: 1.8; }
