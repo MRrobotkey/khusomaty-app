@@ -130,12 +130,18 @@ async function initApp() {
         }
     });
     
+    // زيارة سابقة: نعرض المنتجات المحفوظة على الجهاز فوراً، وبعدها نحدّثها من الشبكة
+    let pageCatDone = false;
+    const showPageCat = () => { if (window.PAGE_CAT && !pageCatDone) { pageCatDone = true; toggleHomeCategory(window.PAGE_CAT); } };
+    await fetchAllData(true);
+    if (allDeals.length) { renderHome(); showPageCat(); window.hideSplash && window.hideSplash(); }
+
     // جلب بيانات المستخدم والعروض بالتوازي (بدل الانتظار واحد بعد الثاني)
     await Promise.all([fetchUserData(), loadUserProfile(), fetchAllData(), loadCoupons(), loadBanners()]);
     
     // بناء المتاجر وعرض المنتجات
     renderHome();
-    if (window.PAGE_CAT) toggleHomeCategory(window.PAGE_CAT);   // صفحة قسم (مثل /perfumes): نفس الموقع والقسم مختار
+    showPageCat();   // صفحة قسم (مثل /perfumes): نفس الموقع والقسم مختار
 
     // بدء خوارزمية الإشعارات
     startSmartNotifications();
@@ -291,8 +297,10 @@ async function fetchUserData() {
     }
 }
 
-async function fetchAllData() {
+async function fetchAllData(local) {
     try {
+        const savedMeta = local ? JSON.parse(localStorage.getItem('khz_meta') || 'null') : null;
+        if (local && !savedMeta) return;
         // Default metadata fallback
         window.appStoresMeta = {
             'noon': { label: 'noon', cssClass: 'noon-badge-logo' },
@@ -301,9 +309,10 @@ async function fetchAllData() {
         let storesList = ['noon', 'amazon'];
         
         // Fetch dynamic stores from metadata
-        const metaSnap = await database.ref('metadata/stores').once('value');
-        if (metaSnap.exists()) {
-            const fetchedStores = metaSnap.val();
+        const metaSnap = local ? null : await database.ref('metadata/stores').once('value');
+        const fetchedStores = local ? savedMeta : metaSnap.val();
+        if (fetchedStores) {
+            if (!local) try { localStorage.setItem('khz_meta', JSON.stringify(fetchedStores)); } catch (e) { /* مساحة الجهاز ممتلئة */ }
             for (let k in fetchedStores) {
                 if (!window.appStoresMeta[k]) {
                     window.appStoresMeta[k] = fetchedStores[k];
@@ -319,22 +328,21 @@ async function fetchAllData() {
         
         // Fetch brands
         window.appBrandsMeta = {};
-        const brandsSnap = await database.ref('metadata/brands').once('value');
-        if (brandsSnap.exists()) {
+        const brandsSnap = local ? null : await database.ref('metadata/brands').once('value');
+        if (brandsSnap && brandsSnap.exists()) {
             window.appBrandsMeta = brandsSnap.val();
         }
 
         // Fetch deals
         window.appDealsMeta = {};
-        const dealsSnap = await database.ref('metadata/deals').once('value');
-        if (dealsSnap.exists()) {
+        const dealsSnap = local ? null : await database.ref('metadata/deals').once('value');
+        if (dealsSnap && dealsSnap.exists()) {
             window.appDealsMeta = dealsSnap.val();
         }
         
-        allDeals = [];
-
         // تحميل المتاجر بالتوازي، ومن غير فرع "All" المكرر
-        const storeResults = await Promise.all(storesList.map(async s => { try { return [s, await loadStoreData(s)]; } catch (e) { console.warn('تعذر تحميل متجر', s, e); return [s, null]; } }));
+        const storeResults = await Promise.all(storesList.map(async s => { try { return [s, await loadStoreData(s, local)]; } catch (e) { console.warn('تعذر تحميل متجر', s, e); return [s, null]; } }));
+        allDeals = [];   // بعد التحميل مو قبله: المعروض يبقى شغّال أثناء التحديث
         for (const [s, storeData] of storeResults) {
 
             if (storeData) {
@@ -379,7 +387,18 @@ async function fetchAllData() {
 // مسار بيانات المتجر: نون وأمازون كما هما، والمتاجر الجديدة تحت shops/<id>
 const storeRoot = st => (st === 'noon' || st === 'amazon') ? st : 'shops/' + st;
 
-async function loadStoreData(store) {
+async function loadStoreData(store, local) {
+    const key = '/db/' + store;
+    const box = window.caches ? await caches.open('khz-data').catch(() => null) : null;
+    if (local) { const hit = box && await box.match(key); return hit ? hit.json() : null; }
+    const keep = data => { if (box) box.put(key, new Response(JSON.stringify(data), { headers: { 'content-type': 'application/json' } })).catch(() => {}); return data; };
+    try {
+        const res = await fetch(key);                 // worker.js: مضغوط من Cloudflare
+        if (res.ok && (res.headers.get('content-type') || '').includes('json')) {
+            if (box) box.put(key, res.clone()).catch(() => {});
+            return await res.json();
+        }
+    } catch (e) { /* نكمل بالقراءة المباشرة */ }
     try {
         const url = firebaseConfig.databaseURL + '/' + storeRoot(store).split('/').map(encodeURIComponent).join('/') + '.json?shallow=true';
         const res = await fetch(url);
@@ -388,7 +407,7 @@ async function loadStoreData(store) {
         const parts = await Promise.all(keys.map(k => database.ref(storeRoot(store) + '/' + k).once('value')));
         const out = {};
         keys.forEach((k, i) => { out[k] = parts[i].val(); });
-        return out;
+        return keep(out);
     } catch (e) {
         console.warn('fallback to full read for', store, e);
         const snap = await database.ref(storeRoot(store)).once('value');

@@ -1,0 +1,6 @@
+// أمر النشر في Cloudflare يمرر --assets=. و--name khusomati؛ هذا الملف يضيف الوسيط worker.js (للمسارات اللي ما هي ملفات)
+{
+  "name": "khusomati",
+  "main": "worker.js",
+  "compatibility_date": "2026-01-01"
+}

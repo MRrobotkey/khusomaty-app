@@ -1,7 +1,7 @@
 // Service Worker: يخزن هيكل التطبيق فقط. بيانات Firebase دائماً من الشبكة.
-const CACHE = 'khusoomati-v74';
+const CACHE = 'khusoomati-v75';
 const SHELL = [
-  './', './index.html', './privacy.html', './styles.css?v=43', './foryou.js?v=5', './notifications.js?v=4', './account.js?v=4', './script.js?v=72',
+  './', './index.html', './privacy.html', './styles.css?v=43', './foryou.js?v=5', './notifications.js?v=4', './account.js?v=4', './script.js?v=74',
   './manifest.json', './icons/icon-192.png?v=2', './icons/icon-512.png?v=2'
 ];
 
@@ -11,7 +11,7 @@ self.addEventListener('install', e => {
 
 self.addEventListener('activate', e => {
   e.waitUntil(
-    caches.keys().then(keys => Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k))))
+    caches.keys().then(keys => Promise.all(keys.filter(k => k !== CACHE && k !== 'khz-data').map(k => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });
@@ -21,6 +21,7 @@ self.addEventListener('fetch', e => {
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
   if (url.origin !== location.origin) return;            // Firebase/CDN/صور المتاجر: بدون تدخل
+  if (url.pathname.startsWith('/db/')) return;           // بيانات المنتجات: التطبيق يحفظها بنفسه
   if (url.pathname.endsWith('/admin.html') || url.pathname.endsWith('/admin.js')) return; // لوحة الأدمن لا تُخزن
 
   // الصفحات: الشبكة أولاً، وإن فشلت (بدون إنترنت) من الكاش

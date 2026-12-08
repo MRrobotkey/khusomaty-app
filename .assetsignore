@@ -2,3 +2,5 @@
 .wrangler
 .nojekyll
 .assetsignore
+worker.js
+wrangler.jsonc
