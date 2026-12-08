@@ -299,7 +299,7 @@ async function fetchUserData() {
 
 async function fetchAllData(local) {
     try {
-        const savedMeta = local ? JSON.parse(localStorage.getItem('khz_meta') || 'null') : null;
+        const savedMeta = local ? JSON.parse(localStorage.getItem('khz_meta2') || 'null') : null;
         if (local && !savedMeta) return;
         // Default metadata fallback
         window.appStoresMeta = {
@@ -312,7 +312,6 @@ async function fetchAllData(local) {
         const metaSnap = local ? null : await database.ref('metadata/stores').once('value');
         const fetchedStores = local ? savedMeta : metaSnap.val();
         if (fetchedStores) {
-            if (!local) try { localStorage.setItem('khz_meta', JSON.stringify(fetchedStores)); } catch (e) { /* مساحة الجهاز ممتلئة */ }
             for (let k in fetchedStores) {
                 if (!window.appStoresMeta[k]) {
                     window.appStoresMeta[k] = fetchedStores[k];
@@ -342,6 +341,9 @@ async function fetchAllData(local) {
         
         // تحميل المتاجر بالتوازي، ومن غير فرع "All" المكرر
         const storeResults = await Promise.all(storesList.map(async s => { try { return [s, await loadStoreData(s, local)]; } catch (e) { console.warn('تعذر تحميل متجر', s, e); return [s, null]; } }));
+        // نعلّم إن نسخة الجهاز كاملة بعد ما تنحفظ كل المتاجر (لو انقطع أول تحميل ما نعرض نسخة ناقصة)
+        if (!local && metaSnap && storeResults.every(r => r[1])) try { localStorage.setItem('khz_meta2', JSON.stringify(metaSnap.val())); } catch (e) { /* مساحة الجهاز ممتلئة */ }
+
         allDeals = [];   // بعد التحميل مو قبله: المعروض يبقى شغّال أثناء التحديث
         for (const [s, storeData] of storeResults) {
 
@@ -395,7 +397,7 @@ async function loadStoreData(store, local) {
     try {
         const res = await fetch(key);                 // worker.js: مضغوط من Cloudflare
         if (res.ok && (res.headers.get('content-type') || '').includes('json')) {
-            if (box) box.put(key, res.clone()).catch(() => {});
+            if (box) await box.put(key, res.clone()).catch(() => {});
             return await res.json();
         }
     } catch (e) { /* نكمل بالقراءة المباشرة */ }
