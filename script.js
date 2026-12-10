@@ -107,7 +107,7 @@ let appCategories = [
     { name: 'قسم الرجال', subsList: ['الكل', 'تيشيرتات وقمصان', 'جاكيتات وهوديز', 'بناطيل وشورتات', 'قبعات', 'ملابس سباحة', 'أطقم وبدلات', 'ملابس داخلية', 'جوارب', 'شنط ومحافظ', 'مستلزمات رجالية', 'ملابس وإكسسوارات'] },
     { name: 'قسم النساء', subsList: ['الكل', 'تيشيرتات وقمصان', 'جاكيتات وهوديز', 'بناطيل وشورتات', 'فساتين وتنانير', 'قبعات', 'ملابس سباحة', 'أطقم وبدلات', 'ملابس داخلية', 'جوارب', 'شنط ومحافظ', 'مجوهرات وساعات', 'ملابس وحقائب'] },
     { name: 'العناية والجمال', subsList: ['الكل', 'أجهزة تجميل وشعر', 'مكياج وعناية', 'العناية بالفم والأسنان'] },
-    { name: 'المطابخ', subsList: ['الكل', 'أجهزة تحضير الطعام', 'أدوات ومستلزمات', 'قدور ومقالي'] },
+    { name: 'المطابخ', subsList: ['الكل', 'أجهزة تحضير الطعام', 'قدور ومقالي', 'صحون وأطباق', 'فناجيل وبيالات', 'كاسات وأكواب', 'ترامس ودلال', 'صواني وتقديم', 'أدوات ومستلزمات'] },
     { name: 'أدوات المنزل', subsList: ['الكل', 'منظفات', 'أدوات تنظيف وترتيب', 'أدوات منزلية', 'أثاث وتنظيم'] },
     { name: 'قسم المكاتب', subsList: ['الكل', 'أجهزة مكتبية', 'قرطاسية وأدوات'] },
     { name: 'قسم الديكورات', subsList: ['الكل', 'إضاءة ذكية وليدات', 'تحف ولوحات', 'مفروشات ومعطرات'] },
@@ -697,7 +697,9 @@ function openStorePage(storeId) {
 function renderStorePage() {
     const items = allDeals.filter(d => d.store === storePageId);
     const strip = document.getElementById('storeCatsStrip');
-    const order = ['قسم الرجال', 'قسم النساء', 'قسم الأطفال'];
+    // متاجر الأواني (قصر الأواني، السيف): المطابخ أول، وفروعها تظهر على طول بدون ما تختار القسم
+    const kitchenStore = items.filter(d => d.main_category === 'المطابخ').length > items.length * 0.6;
+    const order = kitchenStore ? ['المطابخ'] : ['قسم الرجال', 'قسم النساء', 'قسم الأطفال'];
     const rank = c => { const i = order.indexOf(c); return i < 0 ? order.length : i; };
     const cats = categoriesOf(items).sort((a, b) => rank(a) - rank(b));
     if (storePageCat && !cats.includes(storePageCat)) storePageCat = null;
@@ -708,9 +710,10 @@ function renderStorePage() {
         addScrollArrows(strip);
     }
     // فروع القسم المختار (أو قسم المتجر الوحيد): قبعات، جاكيتات، أحذية رياضية...
-    const main = storePageCat || (cats.length === 1 ? cats[0] : null);
+    const main = storePageCat || (cats.length === 1 ? cats[0] : kitchenStore ? 'المطابخ' : null);
     const inMain = main ? items.filter(d => d.main_category === main) : [];
-    const subs = [...new Set(inMain.map(d => d.sub_category).filter(Boolean))];
+    const subOrder = (defaultGlobalCategories.find(c => c.name === main) || {}).subsList || [];
+    const subs = [...new Set(inMain.map(d => d.sub_category).filter(Boolean))].sort((a, b) => subOrder.indexOf(a) - subOrder.indexOf(b));
     if (storePageSub && !subs.includes(storePageSub)) storePageSub = null;
     const subStrip = document.getElementById('storeSubsStrip');
     if (subStrip) {
@@ -719,7 +722,7 @@ function renderStorePage() {
         enableDragScroll(subStrip);
         addScrollArrows(subStrip);
     }
-    renderGrid(storePageSub ? inMain.filter(d => d.sub_category === storePageSub) : storePageCat ? inMain : items);
+    renderGrid(storePageSub ? inMain.filter(d => d.sub_category === storePageSub) : storePageCat ? inMain : kitchenStore ? [...items].sort((a, b) => rank(a.main_category) - rank(b.main_category)) : items);
 }
 function toggleStoreSub(s) {
     storePageSub = storePageSub === s ? null : s;
@@ -945,7 +948,7 @@ let defaultGlobalCategories = [
     { name: 'قسم الرجال', subsList: ['الكل', 'تيشيرتات وقمصان', 'جاكيتات وهوديز', 'بناطيل وشورتات', 'قبعات', 'ملابس سباحة', 'أطقم وبدلات', 'ملابس داخلية', 'جوارب', 'شنط ومحافظ', 'مستلزمات رجالية', 'ملابس وإكسسوارات'] },
     { name: 'قسم النساء', subsList: ['الكل', 'تيشيرتات وقمصان', 'جاكيتات وهوديز', 'بناطيل وشورتات', 'فساتين وتنانير', 'قبعات', 'ملابس سباحة', 'أطقم وبدلات', 'ملابس داخلية', 'جوارب', 'شنط ومحافظ', 'مجوهرات وساعات', 'ملابس وحقائب'] },
     { name: 'العناية والجمال', subsList: ['الكل', 'أجهزة تجميل وشعر', 'مكياج وعناية', 'العناية بالفم والأسنان'] },
-    { name: 'المطابخ', subsList: ['الكل', 'أجهزة تحضير الطعام', 'أدوات ومستلزمات', 'قدور ومقالي'] },
+    { name: 'المطابخ', subsList: ['الكل', 'أجهزة تحضير الطعام', 'قدور ومقالي', 'صحون وأطباق', 'فناجيل وبيالات', 'كاسات وأكواب', 'ترامس ودلال', 'صواني وتقديم', 'أدوات ومستلزمات'] },
     { name: 'أدوات المنزل', subsList: ['الكل', 'منظفات', 'أدوات تنظيف وترتيب', 'أدوات منزلية', 'أثاث وتنظيم'] },
     { name: 'قسم المكاتب', subsList: ['الكل', 'أجهزة مكتبية', 'قرطاسية وأدوات'] },
     { name: 'قسم الديكورات', subsList: ['الكل', 'إضاءة ذكية وليدات', 'تحف ولوحات', 'مفروشات ومعطرات'] },
@@ -1667,11 +1670,13 @@ const SEARCH_SYN = [
     'مكنسه مكانس vacuum', 'ساعه ساعات watch smartwatch', 'باور power', 'بانك bank', 'شاحن chargers charger', 'راوتر router', 'واي وايفاي wifi',
     'طابعه طابعات printer', 'العاب لعبه games game gaming قيمنق', 'ماوس فاره فارة mouse', 'كنترول كونترول تحكم controller gamepad جويستك joystick', 'كيبورد keyboard مفاتيح', 'انكر anker', 'هواوي huawei',
     'شاومي xiaomi ريدمي redmi', 'لوجيتك logitech', 'لينوفو lenovo', 'ديل dell', 'اسوس ايسوس asus', 'كورسير corsair', 'فيليبس philips', 'لوريال loreal',
-    'نيفيا nivea', 'غارنيير جارنير garnier', 'ليغو ليجو lego', 'روبوروك roborock', 'جوجل قوقل google بيكسل pixel', 'مطبخ مطابخ kitchen',
+    'نيفيا nivea', 'غارنيير جارنير garnier', 'ليغو ليجو lego', 'روبوروك roborock', 'جوجل قوقل google بيكسل pixel', 'مطبخ مطابخ kitchen', 'فنجان فنجال فناجيل فناجين بيالات بياله', 'كاسه كاسات كوب اكواب', 'صحن صحون اطباق', 'ترمس ترامس دله دلال',
     'تخييم كشته camping', 'مناديل tissue', 'غساله washer washing', 'ثلاجه fridge refrigerator', 'مكيف ac', 'ريجين مينوكسيديل rogaine'
 ].map(g => g.split(' ').map(t => normSearch(t)).filter(Boolean));
 const SEARCH_SYN_MAP = {};
 SEARCH_SYN.forEach(g => g.forEach(t => { (SEARCH_SYN_MAP[t] = SEARCH_SYN_MAP[t] || new Set()); g.forEach(x => SEARCH_SYN_MAP[t].add(x)); }));
+// اتجاه واحد: «مواعين» تطلّع الصحون والقدور والفناجيل والكاسات، بدون ما يطلّع البحث عن الصحون قدور
+['مواعين', 'ماعون'].forEach(t => { SEARCH_SYN_MAP[normSearch(t)] = new Set(['صحون', 'قدور', 'فناجيل', 'كاسات'].map(normSearch)); });
 function searchVariants(tok) {
     const out = new Set([tok, stemSearch(tok)]);
     [tok, stemSearch(tok)].forEach(t => { if (SEARCH_SYN_MAP[t]) SEARCH_SYN_MAP[t].forEach(x => out.add(x)); });
@@ -1712,6 +1717,7 @@ function scoreToken(doc, variants) {
             if (doc.sw.some(w => editOne(v, w)) || doc.cw.some(w => editOne(v, w))) best = Math.max(best, 3);
         }
     }
+    if (variants.some(v => doc.cw.includes(v))) best += 3;   // من قسم الكلمة نفسها يطلع أول («صحون»: الصحون قبل صابون الصحون)
     return best;
 }
 function searchDeals(query) {
