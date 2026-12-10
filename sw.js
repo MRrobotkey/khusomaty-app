@@ -1,7 +1,7 @@
 // Service Worker: يخزن هيكل التطبيق فقط. بيانات Firebase دائماً من الشبكة.
-const CACHE = 'khusoomati-v79';
+const CACHE = 'khusoomati-v80';
 const SHELL = [
-  './', './index.html', './privacy.html', './styles.css?v=44', './foryou.js?v=5', './notifications.js?v=4', './account.js?v=4', './script.js?v=76',
+  './', './index.html', './privacy.html', './styles.css?v=46', './foryou.js?v=5', './notifications.js?v=4', './account.js?v=4', './script.js?v=78', './info.js?v=1',
   './manifest.json', './icons/icon-192.png?v=2', './icons/icon-512.png?v=2'
 ];
 

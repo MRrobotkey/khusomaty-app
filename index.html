@@ -36,7 +36,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="styles.css?v=45">
+    <link rel="stylesheet" href="styles.css?v=46">
 
     <!-- Firebase -->
     <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-app-compat.js"></script>
@@ -154,9 +154,17 @@
             </div>
 
             <footer class="legal-foot">
-            <a href="/perfumes">خصومات العطور</a>
-            <a href="/privacy">الخصوصية وإخلاء المسؤولية</a>
-            <a href="mailto:contact@khusomati.com">للتواصل والاقتراحات: <span dir="ltr">contact@khusomati.com</span></a>
+            <nav class="foot-links" aria-label="عن خصوماتي">
+                <a href="#info-about" onclick="showInfo('about');return false">من نحن</a>
+                <a href="#info-faq" onclick="showInfo('faq');return false">الأسئلة الشائعة</a>
+                <a href="#info-terms" onclick="showInfo('terms');return false">الشروط والأحكام</a>
+                <a href="#info-privacy" onclick="showInfo('privacy');return false">الخصوصية</a>
+                <a href="mailto:contact@khusomati.com" onclick="openSupportModal();return false">تواصل معنا</a>
+            </nav>
+            <nav class="foot-links foot-deals" aria-label="صفحات العروض">
+                <a href="/perfumes">خصومات العطور</a>
+                <a href="/clothing">خصومات الملابس</a>
+            </nav>
             <span>خصوماتي SA موقع عروض مستقل، لا نبيع منتجات وغير تابع لأي متجر. نحصل على عمولة من المشتريات المؤهلة عبر روابط الشراكة (شركاء أمازون).</span>
             </footer>
         </div>
@@ -261,6 +269,16 @@
     </div>
 
     <!-- ================= PRODUCT MODAL ================= -->
+        <!-- ================= INFO VIEW (من نحن / الأسئلة / الشروط / الخصوصية) ================= -->
+        <div id="infoView" class="view-section" style="display: none;">
+            <div class="products-header" style="position: relative; flex-direction: row; justify-content: center; align-items: center; min-height: 44px;">
+                <h2 id="infoTitle" class="products-title">من نحن</h2>
+                <button class="back-icon-btn" onclick="leaveInfo()" style="position: absolute; right: 0; background: none; border: none; font-size: 24px; color: var(--text-color); cursor: pointer;" aria-label="رجوع"><i class="fa-solid fa-arrow-right"></i></button>
+            </div>
+            <div class="chip-strip info-tabs" id="infoTabs"></div>
+            <article class="info-body" id="infoBody"></article>
+        </div>
+
         <!-- ================= ACCOUNT VIEW ================= -->
         <div id="accountView" class="view-section" style="display: none;">
             <div class="products-header" style="position: relative; flex-direction: row; justify-content: center; align-items: center; min-height: 44px;">
@@ -516,7 +534,8 @@
     <script src="foryou.js?v=6"></script>
     <script src="notifications.js?v=4"></script>
     <script src="account.js?v=4"></script>
-    <script src="script.js?v=77"></script>
+    <script src="script.js?v=78"></script>
+    <script src="info.js?v=1"></script>
     <script>
         if ('serviceWorker' in navigator) {
             // لو نزلت نسخة جديدة والمستخدم داخل الموقع: يعيد التحميل مرة واحدة تلقائياً بدل ما يضطر يحدّث بنفسه

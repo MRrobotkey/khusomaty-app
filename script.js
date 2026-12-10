@@ -133,7 +133,7 @@ async function initApp() {
     
     // زيارة سابقة: نعرض المنتجات المحفوظة على الجهاز فوراً، وبعدها نحدّثها من الشبكة
     let pageCatDone = false;
-    const showPageCat = () => { if (window.PAGE_CAT && !pageCatDone) { pageCatDone = true; toggleHomeCategory(window.PAGE_CAT); } };
+    const showPageCat = () => { if (window.PAGE_CATS && !pageCatDone) { pageCatDone = true; pageTab(initialPageTab()); } };
     await fetchAllData(true);
     if (allDeals.length) { renderHome(); showPageCat(); window.hideSplash && window.hideSplash(); }
 
@@ -227,8 +227,13 @@ function setActiveNav(navId) {
     }
 }
 
-function backToHome() {
+function hideSideViews() {
     if (window.hideAccountView) hideAccountView();
+    if (window.hideInfoView) hideInfoView();
+}
+
+function backToHome() {
+    hideSideViews();
     fyLeaveBrowse();
     setActiveNav('navHome');
     isShowingFavorites = false;
@@ -243,7 +248,7 @@ function backToHome() {
 }
 
 function showStoreCategoriesView(storeName) {
-    if (window.hideAccountView) hideAccountView();
+    hideSideViews();
     fyLeaveBrowse();
     document.getElementById('storeCategoriesTitle').innerText = 'أقسام متجر ' + storeName;
     document.getElementById('homeView').style.display = 'none';
@@ -252,7 +257,7 @@ function showStoreCategoriesView(storeName) {
 }
 
 function backToStoreCategories() {
-    if (window.hideAccountView) hideAccountView();
+    hideSideViews();
     fyLeaveBrowse();
     if (isShowingFavorites || currentMainCategory === 'all' || currentMainCategory === 'search') {
         backToHome();
@@ -262,7 +267,7 @@ function backToStoreCategories() {
 }
 
 function showProductsView(title) {
-    if (window.hideAccountView) hideAccountView();
+    hideSideViews();
     fyLeaveBrowse();
     document.getElementById('productsTitle').innerText = title;
     document.getElementById('homeView').style.display = 'none';
@@ -587,13 +592,33 @@ function renderHomeCats() {
     el.innerHTML = chipsHtml(cats, selMains, 'toggleHomeCategory');
     addScrollArrows(el);
 }
+// صفحات الأقسام (/perfumes, /clothing): تبويبات تصنيف داخل الصفحة. كل تبويب = تصنيفات رئيسية (m) و/أو فروع «التصنيف|الفرع» (s)
+function pageTabSel(t) { return JSON.stringify([[...(t.m || [])].sort(), [...(t.s || [])].sort()]); }
+function pageTab(i) {
+    const t = (window.PAGE_TABS || [])[i];
+    if (!t) return;
+    selMains.clear(); selSubs.clear();
+    (t.m || []).forEach(m => selMains.add(m));
+    (t.s || []).forEach(k => selSubs.add(k));
+    refreshCatSelection();
+    if (history.replaceState && !/^#info-/.test(location.hash)) history.replaceState(null, '', i ? '?t=' + i : location.pathname);
+}
+function initialPageTab() { const n = +(location.search.match(/[?&]t=(\d+)/) || [])[1]; return (window.PAGE_TABS || [])[n] ? n : 0; }
+function syncPageTabs() {
+    const box = document.getElementById('pageTabs');
+    if (!box || !window.PAGE_TABS) return;
+    const cur = pageTabSel({ m: [...selMains], s: [...selSubs] });
+    box.querySelectorAll('button').forEach((b, i) => b.classList.toggle('selected', pageTabSel(PAGE_TABS[i]) === cur));
+}
 function toggleHomeCategory(c) {
     if (selMains.has(c)) selMains.delete(c); else { selMains.add(c); [...selSubs].forEach(k => { if (k.startsWith(c + '|')) selSubs.delete(k); }); }
     refreshCatSelection();
 }
 function refreshCatSelection() {
     const head = document.getElementById('pageHead');
-    if (head) head.style.display = selMains.has(window.PAGE_CAT) ? '' : 'none';
+    const pc = window.PAGE_CATS || [];
+    if (head) head.style.display = ([...selMains].some(m => pc.includes(m)) || [...selSubs].some(k => pc.includes(k.split('|')[0]))) ? '' : 'none';
+    syncPageTabs();
     syncHomeCat();
     renderActiveCatsBar();
     renderHomeCats();
@@ -1327,7 +1352,7 @@ window.secretAdminDoor = function() {
 // الضغط على الشعار: يرجّعك للرئيسية ويحدّث التطبيق لآخر نسخة (بدون ما تقفله وتفتحه). التأخير القصير يخلي ضغطات الباب السري (5 ضغطات) تشتغل
 let brandRefreshTimer = null;
 window.brandTap = function() {
-    if (window.PAGE_CAT) { location.href = '/'; return; }   // من صفحة قسم (مثل /perfumes) للرئيسية
+    if (window.PAGE_CATS) { location.href = '/'; return; }   // من صفحة قسم (مثل /perfumes) للرئيسية
     secretAdminDoor();
     backToHome();
     clearTimeout(brandRefreshTimer);
