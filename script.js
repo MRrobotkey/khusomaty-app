@@ -307,16 +307,15 @@ async function fetchAllData(local) {
     try {
         const savedMeta = local ? JSON.parse(localStorage.getItem('khz_meta2') || 'null') : null;
         if (local && !savedMeta) return;
-        // Default metadata fallback
+        // Fetch dynamic stores from metadata
+        const metaSnap = local ? null : await database.ref('metadata/stores').once('value');
+        const fetchedStores = local ? savedMeta : metaSnap.val();
+        // الافتراضي بعد وصول الأسماء، مو قبله: المعروض يبقى بأسماء متاجره أثناء التحديث
         window.appStoresMeta = {
             'noon': { label: 'noon', cssClass: 'noon-badge-logo' },
             'amazon': { label: 'AMAZON', cssClass: 'amazon-badge-logo' }
         };
         let storesList = ['noon', 'amazon'];
-        
-        // Fetch dynamic stores from metadata
-        const metaSnap = local ? null : await database.ref('metadata/stores').once('value');
-        const fetchedStores = local ? savedMeta : metaSnap.val();
         if (fetchedStores) {
             for (let k in fetchedStores) {
                 if (!window.appStoresMeta[k]) {
@@ -445,7 +444,7 @@ function createCardHTML(item) {
     } else {
         storeBadge = item.store === 'amazon' 
             ? '<div class="amazon-badge-logo">AMAZON</div>' 
-            : '<div class="noon-badge-logo">noon</div>';
+            : item.store === 'noon' ? '<div class="noon-badge-logo">noon</div>' : '';
     }
         
     return `
