@@ -1,7 +1,7 @@
 // Service Worker: يخزن هيكل التطبيق فقط. بيانات Firebase دائماً من الشبكة.
-const CACHE = 'khusoomati-v83';
+const CACHE = 'khusoomati-v85';
 const SHELL = [
-  './', './index.html', './privacy.html', './styles.css?v=46', './foryou.js?v=5', './notifications.js?v=4', './account.js?v=4', './script.js?v=81', './info.js?v=1',
+  './', './index.html', './privacy.html', './styles.css?v=46', './foryou.js?v=7', './notifications.js?v=4', './account.js?v=4', './script.js?v=83', './info.js?v=1',
   './manifest.json', './icons/icon-192.png?v=2', './icons/icon-512.png?v=2'
 ];
 
@@ -21,8 +21,8 @@ self.addEventListener('fetch', e => {
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
   if (url.origin !== location.origin) return;            // Firebase/CDN/صور المتاجر: بدون تدخل
-  if (url.pathname.startsWith('/db/')) return;           // بيانات المنتجات: التطبيق يحفظها بنفسه
-  if (url.pathname.endsWith('/admin.html') || url.pathname.endsWith('/admin.js')) return; // لوحة الأدمن لا تُخزن
+  if (url.pathname.startsWith('/db/') || url.pathname.startsWith('/data/')) return;   // بيانات المنتجات: التطبيق يحفظها بنفسه
+  if (/\/admin[^/]*$/.test(url.pathname)) return;       // لوحة الأدمن لا تُخزن
 
   // الصفحات: الشبكة أولاً، وإن فشلت (بدون إنترنت) من الكاش
   if (req.mode === 'navigate') {

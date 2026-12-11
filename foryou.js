@@ -73,6 +73,7 @@ function priceOf(it) {
 // ---------------------------------------------------------------------
 async function loadUserProfile() {
     try {
+        if (!(await dbCheck)) return;
         const snap = await database.ref('users/' + userHash + '/profile').once('value');
         if (snap.exists()) {
             const v = snap.val();
@@ -96,7 +97,7 @@ function scheduleSave() {
     clearTimeout(profileSaveTimer);
     profileSaveTimer = setTimeout(() => {
         userProfile.ts = Date.now();
-        database.ref('users/' + userHash + '/profile').set(userProfile).catch(console.error);
+        if (!dbDown) database.ref('users/' + userHash + '/profile').set(userProfile).catch(console.error);
     }, 1500);
 }
 function addW(bucket, key, w) {

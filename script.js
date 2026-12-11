@@ -1,4 +1,40 @@
 // --- ⚙️ إعدادات الفايربيس ---
+// --- 👤 جهاز المالك (?me=1 أو دخول لوحة الأدمن): ما تنحسب زياراته ولا نقراته، والروابط تفتح مباشرة بدون عمولة ---
+const OWNER = (() => {
+    try {
+        const me = new URLSearchParams(location.search).get('me');
+        if (me === '1') localStorage.setItem('khz_owner', '1');
+        if (me === '0') localStorage.removeItem('khz_owner');
+        if (me !== null) setTimeout(() => alert(me === '0' ? 'تم إلغاء وضع المالك على هذا الجهاز' : 'تم: هذا جهاز المالك، ما تنحسب نقراته'), 300);
+        return localStorage.getItem('khz_owner') === '1';
+    } catch (e) { return false; }
+})();
+
+// الرابط المباشر للمنتج من رابط العمولة ('' = ما ينعرف)
+function directUrl(url, item) {
+    try {
+        let u = new URL(url);
+        const inner = u.searchParams.get('ulp') || (u.hostname === 'go.urtrackinglink.com' && u.searchParams.get('url'));
+        if (inner) u = new URL(inner);
+        else if (u.hostname === 's.click.aliexpress.com') return safeUrl(item && item.source_url);
+        else if (u.pathname.startsWith('/g/') || /^(s|go|amzn)\./.test(u.hostname)) return '';
+        const drop = ['tag', 'linkCode', 'linkId', 'ref_', 'ref', 'utm_source', 'utm_medium', 'utm_campaign', 'adjust_deeplink_js'];
+        [...u.searchParams].forEach(([k, v]) => { if (drop.includes(k) || v.includes('{')) u.searchParams.delete(k); });
+        return safeUrl(u.href);
+    } catch (e) { return ''; }
+}
+
+function openAsOwner(url, item) {
+    let target = directUrl(url, item);
+    if (!target && confirm('رابط عمولة ما ينعرف رابطه المباشر. تفتحه وتنحسب نقرة؟')) target = url;
+    if (target) window.open(target, '_blank', 'noopener,noreferrer');
+}
+
+document.addEventListener('click', e => {      // الروابط المباشرة (كروت صفحات الأقسام والبنرات) على جهاز المالك
+    const a = OWNER && e.target.closest && e.target.closest('a.card[data-s], a.banner-card');
+    if (a) { e.preventDefault(); openAsOwner(a.href, null); }
+}, true);
+
 const firebaseConfig = { databaseURL: "https://proj-5252-default-rtdb.firebaseio.com" };
 if (!firebase.apps.length) {
     firebase.initializeApp(firebaseConfig);
@@ -115,6 +151,33 @@ let appCategories = [
     { name: 'قسم الأطفال', subsList: ['الكل', 'تيشيرتات وقمصان', 'جاكيتات وهوديز', 'بناطيل وشورتات', 'فساتين وتنانير', 'قبعات', 'ملابس سباحة', 'أطقم وبدلات', 'ملابس داخلية', 'جوارب', 'شنط ومحافظ', 'ملابس ومواليد', 'شنط وإكسسوارات', 'ألعاب أطفال', 'مستلزمات العناية', 'عربات وكراسي'] }
 ];
 
+// العروض تُقرأ من ملفات الموقع (data/ يكتبها export_data.py) عشان ما نستهلك Firebase، ويشتغل الموقع لو توقف
+const staticJson = async path => {
+    try {
+        const res = await fetch('/data/' + path + '.json');
+        if (res.ok && (res.headers.get('content-type') || '').includes('json')) return res;
+    } catch (e) { /* بدون إنترنت */ }
+    return null;
+};
+
+// هل قاعدة البيانات ترد؟ لو متوقفة ما ننتظرها: المفضلة من الجهاز والمراسلة بالإيميل
+const dbCheck = (async () => {
+    try {
+        const c = new AbortController();
+        setTimeout(() => c.abort(), 4000);
+        return (await fetch(firebaseConfig.databaseURL + '/metadata/siteSettings/maintenanceMode.json', { signal: c.signal })).ok;
+    } catch (e) { return false; }
+})();
+
+const saveLocalFavs = () => lsSet('khz_favs', Object.fromEntries([...userFavorites].map(id => [id, userFavTs[id] || 0])));
+let dbDown = false;                         // القاعدة ما ردّت: ما نكتب اهتمامات/ملف ناقص فوق المحفوظ
+dbCheck.then(up => { dbDown = !up; });
+const noteFav = id => {                     // نحفظ على الجهاز، ولو القاعدة متوقفة نسجّل التغيير لنرفعه لاحقاً
+    saveLocalFavs();
+    dbCheck.then(up => { if (!up) lsSet('khz_favs_ops', { ...lsGet('khz_favs_ops', {}), [id]: userFavorites.has(id) ? Date.now() : null }); });
+};
+const mailTeam = (subject, body) => { location.href = 'mailto:contact@khusomati.com?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body); };
+
 // تهيئة النظام
 async function initApp() {
     const splashStart = Date.now();
@@ -164,7 +227,7 @@ function initPresence() {
     const userRef = database.ref('presence/p_' + Math.random().toString(36).slice(2, 11));
     
     amOnline.on('value', function(snapshot) {
-        if (snapshot.val()) {
+        if (snapshot.val() && !OWNER) {
             userRef.onDisconnect().remove();
             userRef.set(Date.now()); // Set timestamp instead of just true
             logVisit();
@@ -292,10 +355,17 @@ function toggleFavoritesView() {
 
 // --- 📦 جلب البيانات من Firebase ---
 async function fetchUserData() {
-    const favSnap = await database.ref('users/' + userHash + '/favorites').once('value');
-    if (favSnap.exists()) {
-        Object.entries(favSnap.val()).forEach(([id, ts]) => { userFavorites.add(id); userFavTs[id] = ts === true ? 0 : (Number(ts) || 0); });
+    const addFav = ([id, ts]) => { userFavorites.add(id); userFavTs[id] = ts === true ? 0 : (Number(ts) || 0); };
+    const local = lsGet('khz_favs', {});
+    if (!(await dbCheck)) { Object.entries(local).forEach(addFav); return; }
+    const ref = database.ref('users/' + userHash + '/favorites');
+    const ops = lsGet('khz_favs_ops', {});
+    if (Object.keys(ops).length) {          // إضافات وحذف صارت والقاعدة متوقفة (null = حذف)، والباقي ما ينلمس
+        try { await ref.update(ops); lsSet('khz_favs_ops', {}); } catch (e) { console.warn('favorites sync', e); }
     }
+    const favSnap = await ref.once('value');
+    Object.entries(favSnap.val() || {}).forEach(addFav);
+    saveLocalFavs();
     
     const intSnap = await database.ref('users/' + userHash + '/interests').once('value');
     if (intSnap.exists()) {
@@ -308,7 +378,9 @@ async function fetchAllData(local) {
         const savedMeta = local ? JSON.parse(localStorage.getItem('khz_meta2') || 'null') : null;
         if (local && !savedMeta) return;
         // Fetch dynamic stores from metadata
-        const metaSnap = local ? null : await database.ref('metadata/stores').once('value');
+        const metaRes = local ? null : await staticJson('meta');
+        const meta = metaRes ? await metaRes.json() : null;
+        const metaSnap = local ? null : meta ? { val: () => meta.stores } : await database.ref('metadata/stores').once('value');
         const fetchedStores = local ? savedMeta : metaSnap.val();
         // الافتراضي بعد وصول الأسماء، مو قبله: المعروض يبقى بأسماء متاجره أثناء التحديث
         window.appStoresMeta = {
@@ -332,17 +404,13 @@ async function fetchAllData(local) {
         
         // Fetch brands
         window.appBrandsMeta = {};
-        const brandsSnap = local ? null : await database.ref('metadata/brands').once('value');
-        if (brandsSnap && brandsSnap.exists()) {
-            window.appBrandsMeta = brandsSnap.val();
-        }
+        if (meta) window.appBrandsMeta = meta.brands || {};
+        else if (!local) window.appBrandsMeta = (await database.ref('metadata/brands').once('value')).val() || {};
 
         // Fetch deals
         window.appDealsMeta = {};
-        const dealsSnap = local ? null : await database.ref('metadata/deals').once('value');
-        if (dealsSnap && dealsSnap.exists()) {
-            window.appDealsMeta = dealsSnap.val();
-        }
+        if (meta) window.appDealsMeta = meta.deals || {};
+        else if (!local) window.appDealsMeta = (await database.ref('metadata/deals').once('value')).val() || {};
         
         // تحميل المتاجر بالتوازي، ومن غير فرع "All" المكرر
         const storeResults = await Promise.all(storesList.map(async s => { try { return [s, await loadStoreData(s, local)]; } catch (e) { console.warn('تعذر تحميل متجر', s, e); return [s, null]; } }));
@@ -400,7 +468,7 @@ async function loadStoreData(store, local) {
     if (local) { const hit = box && await box.match(key); return hit ? hit.json() : null; }
     const keep = data => { if (box) box.put(key, new Response(JSON.stringify(data), { headers: { 'content-type': 'application/json' } })).catch(() => {}); return data; };
     try {
-        const res = await fetch(key);                 // worker.js: مضغوط من Cloudflare
+        const res = (await staticJson(store)) || await fetch(key);   // ملف الموقع، وإلا worker.js
         if (res.ok && (res.headers.get('content-type') || '').includes('json')) {
             if (box) await box.put(key, res.clone()).catch(() => {});
             return await res.json();
@@ -792,17 +860,16 @@ async function filterByStore(storeId) {
     else storeName = storeId; // Fallback
     
     let globalCats = [...defaultGlobalCategories];
-    const globalSnap = await database.ref('metadata/stores/all/categories').once('value');
-    if (globalSnap.exists() && globalSnap.val().length > 0) {
-        globalCats = snapMergeUnique(globalCats, globalSnap.val());
+    const catsOf = id => Object.values(((window.appStoresMeta || {})[id] || {}).categories || {});   // محمّلة مع المتاجر
+    if (catsOf('all').length > 0) {
+        globalCats = snapMergeUnique(globalCats, catsOf('all'));
     }
 
     if (storeId === 'all') {
         appCategories = globalCats;
     } else {
-        const snap = await database.ref('metadata/stores/' + storeId + '/categories').once('value');
-        if (snap.exists() && snap.val().length > 0) {
-            appCategories = snapMergeUnique(globalCats, snap.val());
+        if (catsOf(storeId).length > 0) {
+            appCategories = snapMergeUnique(globalCats, catsOf(storeId));
         } else {
             appCategories = globalCats;
         }
@@ -1088,6 +1155,7 @@ function toggleFavorite(event, productId) {
         database.ref('favIndex/' + productId + '/' + userHash).set(true);
         trackInteraction(allDeals.find(d => d.id === productId), 3);
     }
+    noteFav(productId);
 }
 
 
@@ -1096,7 +1164,7 @@ function toggleFavorite(event, productId) {
 function trackInterest(category) {
     if(!category) return;
     userInterests[category] = (userInterests[category] || 0) + 1;
-    database.ref('users/' + userHash + '/interests').set(userInterests);
+    if (!dbDown) database.ref('users/' + userHash + '/interests').set(userInterests);
 }
 
 function startSmartNotifications() {
@@ -1291,7 +1359,7 @@ window.closeProductModal = function() {
 // عدّاد نقرات «اذهب للعرض» لكل متجر (يوم بيوم) في analytics/clicks/<متجر>/<يوم>؛ يُقرأ من لوحة الأدمن
 function trackClick(store) {
     try {
-        if (!/^[a-z0-9_]{2,40}$/.test(store || '')) return;
+        if (OWNER || !/^[a-z0-9_]{2,40}$/.test(store || '')) return;
         const day = new Date().toISOString().slice(0, 10).replace(/-/g, '');
         // increment وليس transaction: الزائر له صلاحية كتابة بس، والـ transaction تحتاج قراءة
         database.ref('analytics/clicks/' + store + '/' + day).set(firebase.database.ServerValue.increment(1)).catch(() => {});
@@ -1308,7 +1376,8 @@ window.openModalUrl = function() {
         let url = currentModalProduct.link || currentModalProduct.url || currentModalProduct.product_url;
         url = safeUrl(url);
         trackInteraction(currentModalProduct, 5);
-        if (url) window.open(url, '_blank', 'noopener,noreferrer');
+        if (url && OWNER) openAsOwner(url, currentModalProduct);
+        else if (url) window.open(url, '_blank', 'noopener,noreferrer');
     }
 };
 
@@ -1327,6 +1396,7 @@ window.toggleModalFavorite = function() {
         database.ref('favIndex/' + id + '/' + userHash).set(true);
         trackInteraction(currentModalProduct, 3);
     }
+    noteFav(id);
     updateModalFavBtn();
     
     let gridBtn = document.getElementById('fav-btn-' + id);
@@ -1468,6 +1538,11 @@ window.submitSupportMessage = async function() {
     };
     if (text) payload.text = text;
     if (isRating) payload.rating = supportRating;
+    if (!(await dbCheck)) {
+        mailTeam('خصوماتي: ' + type, (isRating ? 'التقييم: ' + supportRating + ' من 5\n' : '') + text + (contact ? '\n\nللتواصل: ' + contact : ''));
+        say('فتحنا لك الإيميل، أرسل الرسالة منه.', false);
+        return;
+    }
 
     btn.disabled = true;
     say('جاري الإرسال...', false);
@@ -1548,6 +1623,11 @@ window.submitReport = async function() {
             timestamp: firebase.database.ServerValue.TIMESTAMP
         };
         if (note) payload.note = note;
+        if (!(await dbCheck)) {
+            mailTeam('خصوماتي: بلاغ عن منتج', `السبب: ${payload.reason}\nالمنتج: ${payload.name}\nالمتجر: ${payload.store}\n${payload.url}\n${note}`);
+            say('فتحنا لك الإيميل، أرسل البلاغ منه.', false);
+            return;
+        }
         await database.ref('reports').push(payload);
         done[reportItem.id] = now; lsSet('rep_done', done); lsSet('rep_last', now);
         say('وصل بلاغك، شكراً لك. بنراجع المنتج.', false);
@@ -1576,8 +1656,9 @@ window.submitReport = async function() {
 let appCoupons = [];
 async function loadCoupons() {
     try {
-        const snap = await database.ref('coupons').once('value');
-        appCoupons = Object.entries(snap.val() || {}).map(([id, c]) => Object.assign({ id }, c))
+        const res = await staticJson('coupons');
+        const data = res ? await res.json() : (await database.ref('coupons').once('value')).val();
+        appCoupons = Object.entries(data || {}).map(([id, c]) => Object.assign({ id }, c))
             .filter(c => c && c.code && c.store && !c.isHidden)
             .sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
     } catch (e) { appCoupons = []; }
@@ -1744,8 +1825,9 @@ function searchDeals(query) {
 let appBanners = [];
 async function loadBanners() {
     try {
-        const snap = await database.ref('banners').once('value');
-        appBanners = Object.entries(snap.val() || {}).map(([id, b]) => Object.assign({ id }, b))
+        const res = await staticJson('banners');
+        const data = res ? await res.json() : (await database.ref('banners').once('value')).val();
+        appBanners = Object.entries(data || {}).map(([id, b]) => Object.assign({ id }, b))
             .filter(b => b && b.image && b.link && !b.isHidden && !(Number(b.expires_at) > 0 && Number(b.expires_at) <= Date.now()))
             .sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
     } catch (e) { appBanners = []; }
