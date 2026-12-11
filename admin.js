@@ -844,15 +844,26 @@ async function checkPassword() {
     }
 }
 
+function loginFail(e) {
+    console.error(e);
+    const el = document.getElementById('loginError');
+    el.textContent = 'تعذر الدخول (' + ((e && (e.code || e.message)) || 'خطأ') + ')';
+    el.style.display = 'block';
+}
+
 async function googleLogin() {
+    const provider = new firebase.auth.GoogleAuthProvider();
     try {
-        await firebase.auth().setPersistence(firebase.auth.Auth.Persistence.SESSION);
-        const r = await firebase.auth().signInWithPopup(new firebase.auth.GoogleAuthProvider());
-        if (!isAdminUser(r.user)) { await firebase.auth().signOut(); throw new Error('not admin'); }
+        await firebase.auth().setPersistence(firebase.auth.Auth.Persistence.LOCAL);
+        const r = await firebase.auth().signInWithPopup(provider);
+        if (!isAdminUser(r.user)) { await firebase.auth().signOut(); throw new Error('هذا الحساب غير مسموح'); }
         enterDashboard();
     } catch (e) {
-        console.error(e);
-        document.getElementById('loginError').style.display = 'block';
+        // جوالات كثيرة تمنع النافذة المنبثقة: نكمل بالتحويل الكامل للصفحة
+        if (['auth/popup-blocked', 'auth/popup-closed-by-user', 'auth/cancelled-popup-request', 'auth/operation-not-supported-in-this-environment'].includes(e.code)) {
+            try { await firebase.auth().signInWithRedirect(provider); return; } catch (e2) { return loginFail(e2); }
+        }
+        loginFail(e);
     }
 }
 
@@ -871,13 +882,12 @@ async function enterDashboard() {
 }
 
 // بعد تحديث الصفحة: ادخل مباشرة لو الجلسة قائمة
-window.addEventListener('load', () => {
+window.addEventListener('load', async () => {
+    try { await firebase.auth().getRedirectResult(); } catch (e) { loginFail(e); }
     const stop = firebase.auth().onAuthStateChanged(user => {
         stop();
-        if (isAdminUser(user) && document.getElementById('dashboardWrapper').style.display === 'none') {
-            firebase.auth().setPersistence(firebase.auth.Auth.Persistence.SESSION);
-            enterDashboard();
-        }
+        if (user && !isAdminUser(user)) { firebase.auth().signOut(); return; }
+        if (isAdminUser(user) && document.getElementById('dashboardWrapper').style.display === 'none') enterDashboard();
     });
 });
 
