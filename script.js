@@ -1293,7 +1293,8 @@ function trackClick(store) {
     try {
         if (!/^[a-z0-9_]{2,40}$/.test(store || '')) return;
         const day = new Date().toISOString().slice(0, 10).replace(/-/g, '');
-        database.ref('analytics/clicks/' + store + '/' + day).transaction(v => (v || 0) + 1).catch(() => {});
+        // increment وليس transaction: الزائر له صلاحية كتابة بس، والـ transaction تحتاج قراءة
+        database.ref('analytics/clicks/' + store + '/' + day).set(firebase.database.ServerValue.increment(1)).catch(() => {});
     } catch (e) { /* العدّاد ما يعطّل الشراء */ }
 }
 document.addEventListener('click', e => {      // كروت صفحات الأقسام الثابتة (/perfumes, /clothing) روابط مباشرة للمتجر
