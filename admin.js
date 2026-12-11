@@ -1449,6 +1449,8 @@ async function readStore(storeId) {
 async function fetchProducts() {
     allProducts = [];
     allCopyIds = {};
+    // المنتجات صارت بقاعدة محلية؛ قراءتها من قوقل تحرق حد التنزيل فنوقفها
+    if (!window.ADMIN_READ_PRODUCTS) return;
     const stores = Object.keys(allStoresMeta);
     const results = await Promise.all(stores.map(async storeId => {      // كل المتاجر بالتوازي بدل واحد ورا الثاني
         try { return await readStore(storeId); }
