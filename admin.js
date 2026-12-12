@@ -35,10 +35,9 @@ function editProductById(store, id) {
     if (p) editProduct(p);
 }
 
-// الدخول برقم سري فقط: الإيميل ثابت (حساب مدير داخل Firebase وليس إيميلك الشخصي)
-const ADMIN_LOGIN_EMAIL = 'admin@khusomaty.app';
+// الدخول بحساب قوقل فقط (إيميل المالك ومفعّل)
 const ADMIN_GOOGLE_EMAIL = 'baslfize@gmail.com';
-const isAdminUser = u => !!u && (u.email === ADMIN_LOGIN_EMAIL || (u.email === ADMIN_GOOGLE_EMAIL && u.emailVerified));
+const isAdminUser = u => !!u && u.email === ADMIN_GOOGLE_EMAIL && u.emailVerified;
 
 // --- 🗂️ التصنيفات المعتمدة (نفس أسماء الموقع والبوتات) ---
 const TAXONOMY = {
@@ -831,19 +830,6 @@ function reportNoticeUpdates(reports, status) {
 const SR = s => (s === 'noon' || s === 'amazon') ? s : 'shops/' + s;
 
 // Simple Auth
-async function checkPassword() {
-    const pw = document.getElementById('adminPassword').value;
-    try {
-        // الجلسة تبقى مع تحديث الصفحة وتنتهي بإغلاق التبويب
-        await firebase.auth().setPersistence(firebase.auth.Auth.Persistence.SESSION);
-        await firebase.auth().signInWithEmailAndPassword(ADMIN_LOGIN_EMAIL, pw);
-        enterDashboard();
-    } catch (e) {
-        console.error(e);
-        document.getElementById('loginError').style.display = 'block';
-    }
-}
-
 function loginFail(e) {
     console.error(e);
     const el = document.getElementById('loginError');

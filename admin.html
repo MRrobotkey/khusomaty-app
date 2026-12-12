@@ -26,9 +26,7 @@
     <div id="loginOverlay" class="login-overlay">
         <div class="login-box">
             <h2>تسجيل الدخول للوحة التحكم</h2>
-            <input type="password" id="adminPassword" autocomplete="current-password" placeholder="الرقم السري..." onkeyup="if(event.key === 'Enter') checkPassword()">
-            <button onclick="checkPassword()">دخول</button>
-            <button onclick="googleLogin()" style="margin-top:8px">الدخول بحساب قوقل</button>
+            <button onclick="googleLogin()">الدخول بحساب قوقل</button>
             <p id="loginError" style="color: #ff4444; display: none; margin-top: 10px;">كلمة المرور غير صحيحة!</p>
         </div>
     </div>
@@ -1053,7 +1051,7 @@
         </div>
     </div>
 
-    <script src="admin.js?v=46"></script>
+    <script src="admin.js?v=47"></script>
     <script src="admin_batch.js?v=13"></script>
     <script src="admin_coupons.js?v=3"></script>
     <script src="admin_sources.js?v=2"></script>
