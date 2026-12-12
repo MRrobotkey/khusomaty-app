@@ -810,8 +810,10 @@ function showDiscount50() {
 function fillCards(container, items) {
     container._fill = (container._fill || 0) + 1;
     const token = container._fill;
+    container._src = items;     // الأصل قبل الفلتر: نعيد العرض منه لما يتغير الفلتر
+    items = applyFlt(items);
     if (items.length === 0) {
-        container.innerHTML = `<div style="grid-column: 1/-1; text-align: center; padding: 50px;">لا يوجد نتائج لعرضها حالياً.</div>`;
+        container.innerHTML = `<div style="grid-column: 1/-1; text-align: center; padding: 50px;">${fltActive() ? 'ما فيه عروض بهذا الفلتر، جرّب خصم أقل أو امسح الفلتر.' : 'لا يوجد نتائج لعرضها حالياً.'}</div>`;
         return;
     }
     container.innerHTML = '';
@@ -836,6 +838,63 @@ function fillCards(container, items) {
 function renderGrid(items) {
     fillCards(document.getElementById('cardsContainer'), items);
 }
+
+// ===== فلتر الخصم والسعر (زر «فلتر» تحت المتاجر) =====
+// disc: أقل نسبة خصم، sort: '' | 'asc' (الأقل للأعلى) | 'desc'. يمر عليه كل عرض منتجات من fillCards.
+const FLT = { disc: 0, sort: '' };
+const FLT_DISCS = [20, 30, 40, 50, 60, 70, 80, 90];
+let fltDraft = { disc: 0, sort: '' };
+function priceNum(d) { const n = parseFloat(String(d.price_now || '').replace(/[^0-9.]/g, '')); return n > 0 ? n : 0; }
+function fltActive() { return FLT.disc > 0 || !!FLT.sort; }
+function applyFlt(items) {
+    if (!fltActive()) return items;
+    let r = FLT.disc ? items.filter(d => getDisc(d) >= FLT.disc) : items.slice();
+    if (FLT.sort) {
+        const dir = FLT.sort === 'asc' ? 1 : -1;
+        r = r.map(d => [d, priceNum(d)]).sort((a, b) => (a[1] ? 0 : 1) - (b[1] ? 0 : 1) || (a[1] - b[1]) * dir).map(x => x[0]);   // بدون سعر (أمازون) يروح آخر القائمة
+    }
+    return r;
+}
+function renderFltRows() {
+    const chips = [];
+    if (FLT.disc) chips.push(`<button type="button" class="flt-chip" onclick="setFlt('disc',0)">خصم ${FLT.disc}% وفوق <i class="fa-solid fa-xmark"></i></button>`);
+    if (FLT.sort) chips.push(`<button type="button" class="flt-chip" onclick="setFlt('sort','')">${FLT.sort === 'asc' ? 'الأرخص أول' : 'الأغلى أول'} <i class="fa-solid fa-xmark"></i></button>`);
+    document.querySelectorAll('.flt-chips').forEach(el => { el.innerHTML = chips.join(''); });
+    document.querySelectorAll('.flt-btn').forEach(b => b.classList.toggle('on', fltActive()));
+}
+function rerenderFiltered() {
+    renderFltRows();
+    ['homeCards', 'cardsContainer'].forEach(id => {
+        const box = document.getElementById(id);
+        if (box && box._src) fillCards(box, box._src);
+    });
+}
+function setFlt(key, val) { FLT[key] = val; rerenderFiltered(); }
+function renderFltSheet() {
+    const opt = (on, click, label) => `<button type="button" class="flt-opt${on ? ' on' : ''}" onclick="${click}">${label}</button>`;
+    document.getElementById('fltSheet').innerHTML = `
+        <div class="flt-head"><h3>الفلتر</h3><button type="button" class="icon-btn" onclick="closeFilter()" aria-label="إغلاق"><i class="fa-solid fa-xmark"></i></button></div>
+        <div class="flt-body">
+            <h4>نسبة الخصم</h4>
+            <div class="flt-opts">${opt(!fltDraft.disc, 'fltPick(\'disc\',0)', 'الكل')}${FLT_DISCS.map(p => opt(fltDraft.disc === p, `fltPick('disc',${p})`, p + '% وفوق')).join('')}</div>
+            <h4>السعر</h4>
+            <div class="flt-opts">${opt(!fltDraft.sort, 'fltPick(\'sort\',\'\')', 'بدون ترتيب')}${opt(fltDraft.sort === 'asc', 'fltPick(\'sort\',\'asc\')', 'من الأقل للأعلى')}${opt(fltDraft.sort === 'desc', 'fltPick(\'sort\',\'desc\')', 'من الأعلى للأقل')}</div>
+        </div>
+        <div class="flt-foot"><button type="button" class="cat-apply" onclick="applyFilterSheet()">عرض النتائج</button><button type="button" class="cat-clear" onclick="clearFilterSheet()">مسح</button></div>`;
+}
+function fltPick(key, val) { fltDraft[key] = val; renderFltSheet(); }
+function openFilter() {
+    fltDraft = { disc: FLT.disc, sort: FLT.sort };
+    renderFltSheet();
+    document.getElementById('fltSheet').classList.add('open');
+    document.getElementById('fltOverlay').classList.add('open');
+}
+function closeFilter() {
+    document.getElementById('fltSheet').classList.remove('open');
+    document.getElementById('fltOverlay').classList.remove('open');
+}
+function applyFilterSheet() { FLT.disc = fltDraft.disc; FLT.sort = fltDraft.sort; closeFilter(); rerenderFiltered(); }
+function clearFilterSheet() { FLT.disc = 0; FLT.sort = ''; closeFilter(); rerenderFiltered(); }
 
 // --- الفلترة حسب المتاجر وأنواع العروض (Stores & Deal Types) ---
 
@@ -1695,6 +1754,7 @@ function openCouponsPage() {
     showProductsView('كوبونات الخصم');
     const box = document.getElementById('cardsContainer');
     box._fill = (box._fill || 0) + 1;     // يوقف أي دفعات منتجات سابقة
+    box._src = null;                      // صفحة الكوبونات ما يمر عليها الفلتر
     box.innerHTML = activeCoupons().map(c => {
         const meta = (window.appStoresMeta || {})[c.store] || {};
         const label = meta.label || c.store;

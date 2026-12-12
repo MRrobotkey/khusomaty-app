@@ -39,7 +39,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="styles.css?v=46">
+    <link rel="stylesheet" href="styles.css?v=47">
 
     <!-- Firebase -->
     <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-app-compat.js"></script>
@@ -93,7 +93,8 @@
 
         <!-- Smart Search Bar -->
         <form class="search-container" style="position: relative;" onsubmit="submitSearch(event)">
-            <input type="text" id="searchInput" oninput="handleSmartSearch()" placeholder="ابحث عن منتج، مثل: ايفون أو عطر">
+            <input type="text" id="searchInput" oninput="handleSmartSearch()" placeholder="ابحث عن منتج، مثل: ايفون أو عطر" enterkeyhint="search">
+            <button type="submit" class="search-go" aria-label="بحث"><i class="fa-solid fa-magnifying-glass"></i></button>
             <!-- Autocomplete suggestions dropdown -->
             <div id="searchSuggestions" class="search-suggestions-dropdown"></div>
         </form>
@@ -108,6 +109,10 @@
         <div class="cat-drawer-foot"><button type="button" class="cat-clear" onclick="clearCats()">مسح التصفية</button></div>
     </aside>
 
+    <!-- فلتر الخصم والسعر -->
+    <div id="fltOverlay" class="cat-overlay" onclick="closeFilter()"></div>
+    <aside id="fltSheet" class="flt-sheet" aria-label="الفلتر"></aside>
+
     <!-- Main Content Area -->
     <main class="content-area">
         
@@ -120,6 +125,9 @@
             <section class="home-strip">
                 <div class="chip-strip" id="homeStoresGrid"></div>
             </section>
+
+            <!-- زر الفلتر (خصم/سعر) تحت المتاجر -->
+            <div class="flt-row"><div class="flt-chips"></div><button type="button" class="flt-btn" onclick="openFilter()" aria-label="فلتر"><i class="fa-solid fa-sliders"></i> فلتر<span class="flt-dot"></span></button></div>
 
             <div id="pageHead"><h1>خصومات العطور</h1><p>عطور رجالية ونسائية وبخور وعود عليها خصم، مجمّعة من متاجر مختلفة. اختر العرض وأكمل الشراء من المتجر نفسه.</p><div id="pageTabs"><button type="button" class="sub-category-chip selected" onclick="pageTab(0)">الكل</button><button type="button" class="sub-category-chip" onclick="pageTab(1)">عطور رجالية</button><button type="button" class="sub-category-chip" onclick="pageTab(2)">عطور نسائية</button><button type="button" class="sub-category-chip" onclick="pageTab(3)">عطور للجنسين</button><button type="button" class="sub-category-chip" onclick="pageTab(4)">بخور وعود</button></div></div><div id="activeCatsBar" class="active-cats-bar" style="display:none"></div>
 
@@ -289,6 +297,7 @@
             <!-- شريط تصنيفات المتجر (صفحة المتجر فقط) -->
             <div id="storeCatsStrip" class="chip-strip" style="display:none;"></div>
             <div id="storeSubsStrip" class="chip-strip" style="display:none;"></div>
+            <div class="flt-row"><div class="flt-chips"></div><button type="button" class="flt-btn" onclick="openFilter()" aria-label="فلتر"><i class="fa-solid fa-sliders"></i> فلتر<span class="flt-dot"></span></button></div>
 
             <!-- Inline Subcategories Container -->
             <div id="inlineSubCategories" class="horizontal-scroll-container" style="display: none; margin-bottom: 20px;"></div>
@@ -514,7 +523,7 @@
     <script src="foryou.js?v=7"></script>
     <script src="notifications.js?v=4"></script>
     <script src="account.js?v=4"></script>
-    <script src="script.js?v=83"></script>
+    <script src="script.js?v=84"></script>
     <script src="info.js?v=1"></script>
     <script>
         if ('serviceWorker' in navigator) {
