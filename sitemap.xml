@@ -1,7 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://khusomati.com/</loc><lastmod>2026-12-10</lastmod></url>
-  <url><loc>https://khusomati.com/perfumes</loc><lastmod>2026-12-10</lastmod></url>
-  <url><loc>https://khusomati.com/clothing</loc><lastmod>2026-12-10</lastmod></url>
+  <url><loc>https://khusomati.com/</loc><lastmod>2026-12-13</lastmod></url>
+  <url><loc>https://khusomati.com/perfumes</loc><lastmod>2026-12-13</lastmod></url>
+  <url><loc>https://khusomati.com/clothing</loc><lastmod>2026-12-13</lastmod></url>
+  <url><loc>https://khusomati.com/shoes</loc><lastmod>2026-12-13</lastmod></url>
+  <url><loc>https://khusomati.com/kitchen</loc><lastmod>2026-12-13</lastmod></url>
+  <url><loc>https://khusomati.com/electronics</loc><lastmod>2026-12-13</lastmod></url>
+  <url><loc>https://khusomati.com/beauty</loc><lastmod>2026-12-13</lastmod></url>
   <url><loc>https://khusomati.com/privacy</loc></url>
 </urlset>
