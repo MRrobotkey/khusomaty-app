@@ -830,8 +830,9 @@ input:focus-visible, textarea:focus-visible, select:focus-visible { outline-offs
 .scroll-arrow.back { right: 0; }
 
 /* ===== أقسام العروض الموسمية ===== */
-.deal-block { margin: 6px 0 4px; }
-.deal-title { margin: 0 2px 8px; font-size: 16px; font-weight: 900; color: var(--text-color); }
+.deal-block { margin: 6px 0 12px; padding-bottom: 12px; border-bottom: 1px solid rgba(128,128,128,.25); }
+.deal-title { display: flex; align-items: center; gap: 8px; margin: 0 2px 8px; font-size: 16px; font-weight: 900; color: var(--text-color); }
+.deal-title::before { content: ''; flex: 0 0 4px; height: 1.15em; border-radius: 3px; background: var(--primary-color, #1b7f46); }
 .deal-row { align-items: stretch; }
 .deal-row .card { flex: 0 0 132px; width: 132px; scroll-snap-align: start; }
 .deal-row img { pointer-events: none; }
