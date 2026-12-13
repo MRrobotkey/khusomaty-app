@@ -980,3 +980,6 @@ a.hb-slide { cursor: pointer; }
 .hb-prev { right: 10px; } .hb-next { left: 10px; }
 @media (hover: hover) { .hb-arrow { display: flex; } .hero-banners:hover .hb-arrow { opacity: 1; } }
 @media (max-width: 600px) { .hero-banners { margin-top: 2px; } .hb-track { border-radius: 12px; } .hb-slide img { border-radius: 0; } }
+
+/* شعارات المتاجر بالوضع الداكن: قرص أبيض ثابت (الشعارات مصممة على خلفية بيضاء) */
+[data-theme="dark"] .store-tile .tile-logo { background: #fff; border-color: rgba(255,255,255,.28); }
