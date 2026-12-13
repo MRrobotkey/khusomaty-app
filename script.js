@@ -1514,6 +1514,33 @@ async function hardRefresh() {
 }
 if (/[?&]r=\d+/.test(location.search)) history.replaceState(null, '', location.pathname);
 
+// --- ⬇️ السحب للأسفل للتحديث (مثل التطبيقات الكبيرة): يحدّث العروض بدون إعادة تحميل الصفحة ---
+(function () {
+    const MAX = 110, GO = 80;
+    let y0 = null, dy = 0, busy = false, ind = null;
+    const blocked = () => !!document.querySelector('.product-modal.active, .modal.active, .flt-sheet.open, .cat-overlay.open') || document.getElementById('maintenanceOverlay').style.display === 'flex';
+    const make = () => { ind = document.createElement('div'); ind.className = 'ptr'; ind.innerHTML = '<i class="fa-solid fa-arrows-rotate"></i>'; document.body.appendChild(ind); };
+    const place = (d, spin) => { if (!ind) make(); ind.style.transform = 'translate(-50%,' + (d - 50) + 'px)'; ind.style.opacity = Math.min(1, d / GO); ind.classList.toggle('spin', !!spin); ind.firstChild.style.transform = spin ? '' : 'rotate(' + (d * 3) + 'deg)'; };
+    document.addEventListener('touchstart', e => { y0 = (!busy && window.scrollY <= 0 && e.touches.length === 1 && !blocked()) ? e.touches[0].clientY : null; dy = 0; }, { passive: true });
+    document.addEventListener('touchmove', e => {
+        if (y0 === null) return;
+        dy = Math.min(MAX, (e.touches[0].clientY - y0) * 0.5);
+        if (dy > 6 && window.scrollY <= 0) place(dy, false); else if (dy <= 0) { y0 = null; if (ind) ind.style.opacity = 0; }
+    }, { passive: true });
+    document.addEventListener('touchend', async () => {
+        if (y0 === null) return;
+        const go = dy >= GO / 2 + 10; y0 = null;
+        if (!go) { if (ind) ind.style.opacity = 0; return; }
+        busy = true; place(GO / 2 + 20, true);
+        const t = Date.now();
+        try {
+            await refreshDealsSilently();
+            if ('serviceWorker' in navigator) navigator.serviceWorker.getRegistration().then(r => r && r.update()).catch(() => {});
+        } catch (e) { /* نكمل */ }
+        setTimeout(() => { if (ind) ind.style.opacity = 0; busy = false; }, Math.max(0, 700 - (Date.now() - t)));
+    }, { passive: true });
+})();
+
 // --- 💬 Support Messages ---
 const RATING_LABELS = ['', 'سيء جداً', 'سيء', 'مقبول', 'جيد', 'ممتاز'];
 let supportRating = 0;

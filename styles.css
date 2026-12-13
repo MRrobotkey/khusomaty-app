@@ -954,3 +954,10 @@ input:focus-visible, textarea:focus-visible, select:focus-visible { outline-offs
 .flt-opt.on { background: var(--primary-color); border-color: var(--primary-color); color: #fff; font-weight: 800; }
 .flt-foot { display: flex; gap: 10px; padding: 12px 18px 18px; }
 .flt-foot .cat-apply { background: var(--primary-color); }
+
+/* السحب للتحديث */
+html, body { overscroll-behavior-y: contain; }
+.ptr { position: fixed; top: 0; left: 50%; transform: translate(-50%, -50px); width: 40px; height: 40px; border-radius: 50%; background: var(--card-bg, #fff); color: var(--primary-color, #1b7f46);
+       box-shadow: 0 2px 10px rgba(0,0,0,.25); display: flex; align-items: center; justify-content: center; z-index: 15000; opacity: 0; pointer-events: none; transition: opacity .2s; font-size: 17px; }
+.ptr.spin i { animation: ptrSpin .8s linear infinite; }
+@keyframes ptrSpin { to { transform: rotate(360deg); } }

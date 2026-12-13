@@ -39,7 +39,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="styles.css?v=47">
+    <link rel="stylesheet" href="styles.css?v=48">
 
     <!-- Firebase -->
     <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-app-compat.js"></script>
@@ -69,6 +69,14 @@
     <script>
         (function () {
             var s = document.getElementById('splash'), done = false;
+            // رجعت للتطبيق بعد غياب قصير (أقل من 30 دقيقة) والمنتجات محفوظة بالجهاز: نتخطى الإنترو ونعرض المحفوظ فوراً
+            var STAMP = 'khz_seen';
+            try {
+                if (Date.now() - (+localStorage.getItem(STAMP) || 0) < 1800000 && localStorage.getItem('khz_meta2')) { done = true; s.parentNode.removeChild(s); }
+                localStorage.setItem(STAMP, String(Date.now()));
+                document.addEventListener('visibilitychange', function () { if (document.hidden) localStorage.setItem(STAMP, String(Date.now())); });
+                window.addEventListener('pagehide', function () { localStorage.setItem(STAMP, String(Date.now())); });
+            } catch (e) { /* التخزين ممنوع: نعرض الإنترو عادي */ }
             window.hideSplash = function () {
                 if (done) return; done = true;
                 s.classList.add('hide');
@@ -546,7 +554,7 @@
     <script src="foryou.js?v=7"></script>
     <script src="notifications.js?v=4"></script>
     <script src="account.js?v=4"></script>
-    <script src="script.js?v=84"></script>
+    <script src="script.js?v=85"></script>
     <script src="info.js?v=1"></script>
     <script>
         if ('serviceWorker' in navigator) {
