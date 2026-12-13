@@ -24,6 +24,13 @@ function esc(v) {
     return String(v ?? '').replace(/[&<>"'`]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;','`':'&#96;'}[c]));
 }
 function attr(v) { return esc(JSON.stringify(String(v ?? ''))); }
+// المنتجات بالقاعدة المحلية: اللوحة تعرضها للقراءة فقط من ملفات الموقع (/data) لحد ما ترجع للسحابة
+const ADMIN_RO = () => !window.ADMIN_READ_PRODUCTS;
+function roBlocked() {
+    if (!ADMIN_RO()) return false;
+    alert('المنتجات للعرض فقط حالياً (قاعدتها على الكمبيوتر). التعديل يتم بطلبك من Claude.');
+    return true;
+}
 function safeUrl(u) {
     if (!u || !String(u).trim()) return '';
     if (/^data:image\/(png|jpeg|gif|webp|svg\+xml);base64,[A-Za-z0-9+\/=]+$/.test(String(u))) return String(u);
@@ -1350,6 +1357,7 @@ function moveOrphanGroup(key) {
     openMoveModal(itemsOf(list), `قسم غير معرّف: ${key}`, loadStoreCategories);
 }
 async function moveCategoryProducts(storeId, index) {
+    if (roBlocked()) return;
     const snap = await database.ref('metadata/stores/' + storeId + '/categories').once('value');
     const cat = (snap.exists() ? (snap.val() || []).filter(Boolean) : [])[index];
     if (!cat) return;
@@ -1384,6 +1392,7 @@ async function saveCategory() {
 }
 
 async function deleteCategory(storeId, index) {
+    if (roBlocked()) return;
     const ref = database.ref('metadata/stores/' + storeId + '/categories');
     const snap = await ref.once('value');
     const cats = snap.exists() ? (snap.val() || []).filter(Boolean) : [];
@@ -1446,10 +1455,15 @@ async function fetchProducts() {
     allProducts = [];
     allCopyIds = {};
     // المنتجات صارت بقاعدة محلية؛ قراءتها من قوقل تحرق حد التنزيل فنوقفها
-    if (!window.ADMIN_READ_PRODUCTS) return;
     const stores = Object.keys(allStoresMeta);
     const results = await Promise.all(stores.map(async storeId => {      // كل المتاجر بالتوازي بدل واحد ورا الثاني
-        try { return await readStore(storeId); }
+        try {
+            if (ADMIN_RO()) {   // عرض فقط: ملف الموقع (مجاني، بدون حد تنزيل Firebase)
+                const r = await fetch('/data/' + encodeURIComponent(storeId) + '.json');
+                return r.ok ? await r.json() : null;
+            }
+            return await readStore(storeId);
+        }
         catch (e) { console.warn('تعذر قراءة المتجر', storeId, '(غير موجود في قواعد Firebase؟)', e.code || e.message); return null; }
     }));
     stores.forEach((storeId, n) => {
@@ -1523,7 +1537,7 @@ function renderProductsTable() {
     lastFilteredKeys = list.map(prodKey);
     const total = list.length;
     const shown = list.slice(0, productsLimit);
-    document.getElementById('productsCountLabel').textContent = `(${shown.length} من ${total})`;
+    document.getElementById('productsCountLabel').textContent = `(${shown.length} من ${total})` + (ADMIN_RO() ? ' • عرض فقط • الظاهر منها فقط' : '');
     document.getElementById('productsMoreBtn').style.display = total > shown.length ? 'inline-block' : 'none';
 
     if (!shown.length) {
@@ -1555,10 +1569,10 @@ function renderProductsTable() {
                 <td><span class="store-badge-admin">${esc(storeLabel)}</span></td>
                 <td>${esc(p.main_category)}<span class="cell-sub">${esc(p.sub_category)}</span></td>
                 <td>${isHidden ? '<span style="color:#ff4444;">مخفي</span>' : (isExpired(p) ? '<span style="color:#ff4444;">منتهي</span>' : '<span style="color:#28a745;">ظاهر</span>')}${Number(p.expires_at) > 0 ? `<span class="cell-sub">${isExpired(p) ? 'انتهى ' : 'ينتهي '}${esc(fmtExpiry(p.expires_at))}</span>` : ''}</td>
-                <td>
+                <td>${ADMIN_RO() ? '' : `
                     <button class="action-btn" style="color:${isHidden ? '#888' : '#28a745'};" onclick="toggleProductVisibility(${attr(p.store)}, ${attr(p.main_category)}, ${attr(p.sub_category)}, ${attr(p.id)}, ${isHidden})" title="إخفاء/إظهار"><i class="fa-solid ${isHidden ? 'fa-eye-slash' : 'fa-eye'}"></i></button>
                     <button class="action-btn edit-btn" onclick="editProductById(${attr(p.store)}, ${attr(p.id)})" title="تعديل"><i class="fa-solid fa-pen-to-square"></i></button>
-                    <button class="action-btn delete-btn" onclick="deleteProduct(${attr(p.store)}, ${attr(p.main_category)}, ${attr(p.sub_category)}, ${attr(p.id)})" title="حذف"><i class="fa-solid fa-trash"></i></button>
+                    <button class="action-btn delete-btn" onclick="deleteProduct(${attr(p.store)}, ${attr(p.main_category)}, ${attr(p.sub_category)}, ${attr(p.id)})" title="حذف"><i class="fa-solid fa-trash"></i></button>`}
                 </td>
             </tr>`;
     }).join('');
@@ -1622,6 +1636,7 @@ function selectedProductObjs() {
 }
 
 async function bulkSetHidden(hide) {
+    if (roBlocked()) return;
     const list = selectedProductObjs();
     if (!list.length) return alert('ما حددت منتجات.');
     if (!confirm(`${hide ? 'إخفاء' : 'إظهار'} ${list.length} منتج؟`)) return;
@@ -1639,6 +1654,7 @@ async function bulkSetHidden(hide) {
 }
 
 async function bulkSetDuration() {
+    if (roBlocked()) return;
     const list = selectedProductObjs();
     if (!list.length) return alert('ما حددت منتجات.');
     const v = document.getElementById('bulkDur').value;
@@ -1658,6 +1674,7 @@ async function bulkSetDuration() {
 }
 
 async function bulkDelete() {
+    if (roBlocked()) return;
     const list = selectedProductObjs();
     if (!list.length) return alert('ما حددت منتجات.');
     if (!confirm(`حذف ${list.length} منتج نهائياً؟ لا يمكن التراجع.`)) return;
@@ -1673,6 +1690,7 @@ async function bulkDelete() {
 }
 
 async function toggleProductVisibility(store, mainCat, subCat, id, currentStatus) {
+    if (roBlocked()) return;
     const p = allProducts.find(x => x.store === store && x.id === id && x.main_category === mainCat && x.sub_category === subCat);
     const up = {};
     (p ? bulkPaths(p) : [`${SR(store)}/${mainCat}/${subCat}/${id}`]).forEach(path => { up[path + '/isHidden'] = !currentStatus; });
@@ -2033,6 +2051,7 @@ function editProduct(p) {
 }
 
 async function saveProduct() {
+    if (roBlocked()) return;
     const editId = document.getElementById('prodEditId').value;
     const store = document.getElementById('prodStoreInput').value;
     const mainCat = document.getElementById('prodMainCatInput').value.trim();
@@ -2131,6 +2150,7 @@ async function cleanExpiredProducts() {
 }
 
 async function deleteProduct(store, mainCat, subCat, id) {
+    if (roBlocked()) return;
     if (confirm('هل أنت متأكد من حذف هذا المنتج؟ لا يمكن التراجع.')) {
         const up = {};
         up[`${SR(store)}/${mainCat}/${subCat}/${id}`] = null;
