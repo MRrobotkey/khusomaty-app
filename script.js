@@ -1514,6 +1514,42 @@ async function hardRefresh() {
 }
 if (/[?&]r=\d+/.test(location.search)) history.replaceState(null, '', location.pathname);
 
+// --- 🖼️ بانرات الرئيسية: سحب جانبي، نقاط، أسهم للكمبيوتر، وتبديل تلقائي ---
+(function () {
+    const box = document.getElementById('heroBanners');
+    if (!box) return;
+    if (window.PAGE_CATS) { box.remove(); return; }     // صفحات الأقسام (عطور/ملابس) بدون بانرات الرئيسية
+    const track = document.getElementById('hbTrack'), slides = [...track.children], dots = [...box.querySelectorAll('.hb-dot')];
+    let cur = 0, timer = null, idleUntil = 0, onScreen = true;
+    const fit = () => { const img = slides[cur].querySelector('img'), h = img && img.getBoundingClientRect().height; if (h > 20) track.style.height = Math.round(h) + 'px'; };
+    const setOn = i => { cur = i; dots.forEach((d, k) => { d.classList.toggle('on', k === i); k === i ? d.setAttribute('aria-current', 'true') : d.removeAttribute('aria-current'); }); fit(); };
+    const go = i => {
+        i = (i + slides.length) % slides.length;
+        const delta = slides[i].getBoundingClientRect().left - track.getBoundingClientRect().left;   // يشتغل يمين-يسار ويسار-يمين
+        track.scrollTo({ left: track.scrollLeft + delta, behavior: 'smooth' });
+    };
+    const touch = () => { idleUntil = Date.now() + 8000; };
+    const ind = box.querySelector('.hb-ind');
+    const moveInd = p => {      // النقطة السودا تنزلق بين النقاط بنفس تقدم السحب
+        p = Math.max(0, Math.min(slides.length - 1, p));
+        const i = Math.min(slides.length - 2, Math.floor(p)), f = p - i, c = d => d.offsetLeft + d.offsetWidth / 2 - 4;
+        ind.style.transform = 'translateX(' + (c(dots[i]) + (c(dots[i + 1]) - c(dots[i])) * f).toFixed(1) + 'px)';
+    };
+    let raf = 0;     // الشريحة الحالية من موضع التمرير (مو من نسبة الظهور: ارتفاع الشريط يقص الشريحة الأطول)
+    track.addEventListener('scroll', () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(() => { const p = Math.abs(track.scrollLeft) / (track.clientWidth || 1); moveInd(p); const i = Math.min(slides.length - 1, Math.round(p)); if (i !== cur) setOn(i); }); }, { passive: true });
+    new IntersectionObserver(es => { onScreen = es[0].isIntersecting; }, { threshold: 0.5 }).observe(box);
+    dots.forEach((d, i) => d.addEventListener('click', () => { touch(); go(i); }));
+    box.querySelector('.hb-prev').addEventListener('click', () => { touch(); go(cur - 1); });
+    box.querySelector('.hb-next').addEventListener('click', () => { touch(); go(cur + 1); });
+    ['pointerdown', 'touchstart', 'wheel', 'mouseenter'].forEach(ev => track.addEventListener(ev, touch, { passive: true }));
+    slides.forEach(s => s.querySelector('img').addEventListener('load', fit));
+    const place = () => { fit(); moveInd(Math.abs(track.scrollLeft) / (track.clientWidth || 1)); };
+    window.addEventListener('resize', place);
+    window.addEventListener('load', place);
+    timer = setInterval(() => { if (!document.hidden && onScreen && box.offsetParent !== null && Date.now() > idleUntil) go(cur + 1); }, 5000);
+    place();
+})();
+
 // --- ⬇️ السحب للأسفل للتحديث (مثل التطبيقات الكبيرة): يحدّث العروض بدون إعادة تحميل الصفحة ---
 (function () {
     const MAX = 110, GO = 80;

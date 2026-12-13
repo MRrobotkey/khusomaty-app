@@ -961,3 +961,21 @@ html, body { overscroll-behavior-y: contain; }
        box-shadow: 0 2px 10px rgba(0,0,0,.25); display: flex; align-items: center; justify-content: center; z-index: 15000; opacity: 0; pointer-events: none; transition: opacity .2s; font-size: 17px; }
 .ptr.spin i { animation: ptrSpin .8s linear infinite; }
 @keyframes ptrSpin { to { transform: rotate(360deg); } }
+
+/* بانرات الصفحة الرئيسية */
+.hero-banners { position: relative; max-width: 960px; margin: 6px auto 10px; }
+.hb-track { display: flex; align-items: flex-start; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; scrollbar-width: none; -webkit-overflow-scrolling: touch;
+            border-radius: 16px; box-shadow: 0 2px 10px rgba(0,0,0,.12); transition: height .3s ease; overscroll-behavior-x: contain; }
+.hb-track::-webkit-scrollbar { display: none; }
+.hb-slide { flex: 0 0 100%; scroll-snap-align: start; scroll-snap-stop: always; display: block; line-height: 0; }
+a.hb-slide { cursor: pointer; }
+.hb-slide img { width: 100%; height: auto; display: block; -webkit-user-drag: none; user-select: none; }
+.hb-dots { position: relative; display: flex; justify-content: center; gap: 2px; margin-top: 4px; }
+.hb-dot { box-sizing: content-box; width: 8px; height: 8px; padding: 7px; border: 0; background: rgba(128,128,128,.4) content-box; border-radius: 50%; cursor: pointer; }
+.hb-ind { position: absolute; top: 7px; left: 0; width: 8px; height: 8px; border-radius: 50%; background: #000; pointer-events: none; will-change: transform; }
+[data-theme="dark"] .hb-ind { background: #fff; }
+.hb-arrow { display: none; position: absolute; top: calc(50% - 20px); width: 38px; height: 38px; border: 0; border-radius: 50%; background: rgba(255,255,255,.9); color: #1b7f46;
+            box-shadow: 0 2px 8px rgba(0,0,0,.25); cursor: pointer; align-items: center; justify-content: center; opacity: 0; transition: opacity .2s; }
+.hb-prev { right: 10px; } .hb-next { left: 10px; }
+@media (hover: hover) { .hb-arrow { display: flex; } .hero-banners:hover .hb-arrow { opacity: 1; } }
+@media (max-width: 600px) { .hero-banners { margin-top: 2px; } .hb-track { border-radius: 12px; } .hb-slide img { border-radius: 0; } }

@@ -39,7 +39,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="styles.css?v=48">
+    <link rel="stylesheet" href="styles.css?v=50">
 
     <!-- Firebase -->
     <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-app-compat.js"></script>
@@ -118,6 +118,16 @@
         
         <!-- ================= HOME VIEW ================= -->
         <div id="homeView" class="view-section active">
+            <!-- بانرات رئيسية: سحب جانبي + نقاط، والثاني يفتح صفحة خصومات 50% وفوق -->
+            <section class="hero-banners" id="heroBanners" aria-roledescription="carousel" aria-label="العروض">
+                <div class="hb-track" id="hbTrack">
+                    <div class="hb-slide"><img src="assets/banners/main.webp" width="2000" height="750" alt="خصوماتي SA: كل العروض والخصومات في مكان واحد" fetchpriority="high" decoding="async"></div>
+                    <a class="hb-slide" href="#" onclick="showDiscount50(); return false;" aria-label="تصفح صفحة خصومات الـ50% وفوق"><img src="assets/banners/deals50b.webp" width="2000" height="750" alt="صفحة خصومات الـ50%: خصومات تصل إلى 50%" loading="lazy" decoding="async"></a>
+                </div>
+                <button type="button" class="hb-arrow hb-prev" aria-label="السابق"><i class="fa-solid fa-chevron-right"></i></button>
+                <button type="button" class="hb-arrow hb-next" aria-label="التالي"><i class="fa-solid fa-chevron-left"></i></button>
+                <div class="hb-dots"><button type="button" class="hb-dot on" aria-label="البانر الأول"></button><button type="button" class="hb-dot" aria-label="البانر الثاني"></button><span class="hb-ind" aria-hidden="true"></span></div>
+            </section>
             <div class="cats-row"><button type="button" class="cats-btn" onclick="openCatDrawer()" aria-label="التصنيفات"><i class="fa-solid fa-bars"></i></button></div>
 
 
@@ -523,7 +533,7 @@
     <script src="foryou.js?v=7"></script>
     <script src="notifications.js?v=4"></script>
     <script src="account.js?v=4"></script>
-    <script src="script.js?v=85"></script>
+    <script src="script.js?v=87"></script>
     <script src="info.js?v=1"></script>
     <script>
         if ('serviceWorker' in navigator) {
