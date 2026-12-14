@@ -31,7 +31,7 @@ function openAsOwner(url, item) {
 }
 
 document.addEventListener('click', e => {      // الروابط المباشرة (كروت صفحات الأقسام والبنرات) على جهاز المالك
-    const a = OWNER && e.target.closest && e.target.closest('a.card[data-s], a.banner-card');
+    const a = OWNER && e.target.closest && e.target.closest('a.card[data-s], a.banner-card, a.coupon-go');
     if (a) { e.preventDefault(); openAsOwner(a.href, null); }
 }, true);
 
@@ -1781,7 +1781,7 @@ async function loadCoupons() {
         const res = await staticJson('coupons');
         const data = res ? await res.json() : (await database.ref('coupons').once('value')).val();
         appCoupons = Object.entries(data || {}).map(([id, c]) => Object.assign({ id }, c))
-            .filter(c => c && c.code && c.store && !c.isHidden)
+            .filter(c => c && (c.code || c.url) && c.store && !c.isHidden)
             .sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
     } catch (e) { appCoupons = []; }
     renderHomeStores();     // دائرة «كوبونات» والكود على الكروت تظهر حتى لو انرسمت الصفحة قبل وصول الكوبونات
@@ -1791,7 +1791,7 @@ async function loadCoupons() {
 function couponFor(item) {
     if (!item || item.store === 'amazon') return null;
     const now = Date.now();
-    return appCoupons.find(c => c.store === item.store && Number(c.expires_at) > now) || null;
+    return appCoupons.find(c => c.code && c.store === item.store && Number(c.expires_at) > now) || null;
 }
 function couponLeftText(c) {
     if (c.noExpiry) return '';
@@ -1825,6 +1825,7 @@ function openCouponsPage() {
         return `<article class="coupon-box"><header><span class="coupon-logo">${storeLogoHtml(c.store, label, meta)}</span><h3>${esc(label)}</h3></header>
             ${c.terms ? `<p>${esc(c.terms)}</p>` : ''}
             ${couponStripHtml({ store: c.store })}
+            ${!c.code && safeUrl(c.url) ? `<a class="cards-more coupon-go" href="${esc(safeUrl(c.url))}" target="_blank" rel="noopener noreferrer sponsored">تسوق من ${esc(label)}</a>` : ''}
             ${hasDeals ? `<button type="button" class="cards-more" onclick="openStorePage(${attr(c.store)})">عروض ${esc(label)}</button>` : ''}</article>`;
     }).join('');
     window.scrollTo(0, 0);
