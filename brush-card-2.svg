@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 300" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <filter id="b" x="-20%" y="-20%" width="140%" height="140%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.04" numOctaves="3" seed="7" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="16" xChannelSelector="R" yChannelSelector="G" result="d"/>
+      <feTurbulence type="fractalNoise" baseFrequency="0.012 0.28" numOctaves="2" seed="11" result="s"/>
+      <feColorMatrix in="s" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 2.6 -0.55" result="m"/>
+      <feComposite in="d" in2="m" operator="in"/>
+    </filter>
+  </defs>
+  <g filter="url(#b)" fill="none" stroke-linecap="round">
+    <path d="M -15 60 C 20 20, 70 70, 100 20" stroke="#3cbf70" stroke-width="36" opacity="0.38"/>
+    <path d="M 220 120 L 150 200" stroke="#27ae60" stroke-width="44" opacity="0.4"/>
+    <path d="M -15 270 L 70 230" stroke="#2ecc71" stroke-width="30" opacity="0.34"/>
+    <path d="M 130 290 L 215 270" stroke="#3cbf70" stroke-width="20" opacity="0.28"/>
+  </g>
+  <g>
+    <circle cx="23" cy="100" r="2.5" fill="#3cbf70" opacity="0.40"/>
+    <circle cx="83" cy="71" r="4.9" fill="#3cbf70" opacity="0.42"/>
+    <circle cx="64" cy="199" r="1.7" fill="#27ae60" opacity="0.42"/>
+    <circle cx="61" cy="238" r="4.3" fill="#2ecc71" opacity="0.27"/>
+    <circle cx="80" cy="51" r="3.1" fill="#3cbf70" opacity="0.25"/>
+    <circle cx="111" cy="135" r="2.2" fill="#2ecc71" opacity="0.31"/>
+    <circle cx="129" cy="132" r="2.5" fill="#2ecc71" opacity="0.42"/>
+    <circle cx="81" cy="213" r="4.6" fill="#3cbf70" opacity="0.33"/>
+    <circle cx="121" cy="115" r="1.4" fill="#2ecc71" opacity="0.35"/>
+    <circle cx="101" cy="42" r="4.4" fill="#27ae60" opacity="0.32"/>
+    <circle cx="118" cy="255" r="1.4" fill="#3cbf70" opacity="0.39"/>
+    <circle cx="146" cy="205" r="2.1" fill="#2ecc71" opacity="0.39"/>
+    <circle cx="184" cy="45" r="2.2" fill="#2ecc71" opacity="0.50"/>
+    <circle cx="19" cy="46" r="2.4" fill="#2ecc71" opacity="0.42"/>
+  </g>
+</svg>

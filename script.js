@@ -417,6 +417,9 @@ async function fetchAllData(local) {
         // نعلّم إن نسخة الجهاز كاملة بعد ما تنحفظ كل المتاجر (لو انقطع أول تحميل ما نعرض نسخة ناقصة)
         if (!local && metaSnap && storeResults.every(r => r[1])) try { localStorage.setItem('khz_meta2', JSON.stringify(metaSnap.val())); } catch (e) { /* مساحة الجهاز ممتلئة */ }
 
+        let stockOut = new Set();   // منتجات أبلغ عنها زوّار كفاية «نفذت الكمية»
+        if (!local) try { stockOut = await loadStockOut(); } catch (e) { /* ما نعطّل التحميل */ }
+
         allDeals = [];   // بعد التحميل مو قبله: المعروض يبقى شغّال أثناء التحديث
         for (const [s, storeData] of storeResults) {
 
@@ -433,7 +436,7 @@ async function fetchAllData(local) {
                                     // أمازون: نعرض فقط ما أُضيف عبر أداة الروابط (source=amazon_links)؛ بيانات البوت القديمة المسحوبة لا تظهر
                                     if (item && s === 'amazon') item = item.source === 'amazon_links' ? stripAmazonCommerce(item) : null;
                                     if (item) expireAffiliatePrice(item);
-                                    if (item && item.name && (item.price_now || item.no_price) && !item.isHidden && !(Number(item.expires_at) > 0 && Number(item.expires_at) <= Date.now())) {   // العروض المؤقتة المنتهية لا تظهر
+                                    if (item && item.name && (item.price_now || item.no_price) && !item.isHidden && !stockOut.has(id) && !(Number(item.expires_at) > 0 && Number(item.expires_at) <= Date.now())) {   // العروض المؤقتة المنتهية لا تظهر
                                         item.store = s;
                                         item.id = id;
                                         item.main_category = categoryKey;
@@ -456,6 +459,17 @@ async function fetchAllData(local) {
     } catch (e) {
         console.error(e);
     }
+}
+
+// بلاغات «نفذت الكمية»: stockReports/<منتج>/<جهاز> = وقت البلاغ. المنتج ينخفي لما يبلّغ عنه جهازان مختلفان أو أكثر خلال 72 ساعة
+const STOCK_MIN_REPORTS = 2, STOCK_WINDOW_MS = 72 * 3600 * 1000;
+async function loadStockOut() {
+    const snap = await Promise.race([database.ref('stockReports').once('value'), new Promise((_, rej) => setTimeout(rej, 4000))]);
+    const v = snap.val() || {}, now = Date.now(), out = new Set();
+    for (const id in v) {
+        if (Object.values(v[id]).filter(t => now - Number(t) < STOCK_WINDOW_MS).length >= STOCK_MIN_REPORTS) out.add(id);
+    }
+    return out;
 }
 
 // يجلب أقسام المتجر كل قسم لوحده بالتوازي ويتجاوز "All" (نسخة مكررة تضاعف حجم التحميل)
@@ -1751,6 +1765,7 @@ window.submitReport = async function() {
             return;
         }
         await database.ref('reports').push(payload);
+        if (reportReason === 'المنتج غير متوفر') database.ref('stockReports/' + String(reportItem.id).slice(0, 120) + '/' + userHash).set(Date.now()).catch(() => {});
         done[reportItem.id] = now; lsSet('rep_done', done); lsSet('rep_last', now);
         say('وصل بلاغك، شكراً لك. بنراجع المنتج.', false);
         setTimeout(() => { closeReportModal(); say('', false); }, 1600);

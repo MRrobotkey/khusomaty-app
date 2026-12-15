@@ -39,6 +39,13 @@ body {
     overflow-x: hidden;
 }
 
+/* خريطة المملكة خضراء خفيفة ثابتة بخلفية الموقع خلف المحتوى */
+body::before {
+    content: ''; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+    background: url('ksa-map.svg?v=5') center / min(112vw, 1100px) auto no-repeat;
+}
+[data-theme="dark"] body::before { opacity: 0.6; filter: brightness(1.4); }
+
 /* Glass & Shapes - Removed for classic look, kept empty for compatibility if left in HTML */
 .bg-shape { display: none; }
 
@@ -296,6 +303,13 @@ body {
     flex-direction: column;
 }
 .card:hover { transform: translateY(-3px); box-shadow: 0 8px 20px rgba(0,0,0,0.1); }
+/* كروت المنتجات ملطخة بضربات فرشاة خضراء، وتتنوع من كرت لكرت */
+/* كروت المنتجات بيضاء وعليها ضربات فرشاة خضراء ورذاذ، عشوائية: 3 أشكال وكرت من كل 4 يبقى نظيف */
+.card.classic-card { background-repeat: no-repeat; background-size: cover; background-position: center; }
+.card.classic-card:nth-child(3n+1) { background-image: url('brush-card-1.svg?v=5'); }
+.card.classic-card:nth-child(3n+2) { background-image: url('brush-card-2.svg?v=5'); }
+.card.classic-card:nth-child(3n) { background-image: url('brush-card-3.svg?v=5'); }
+.card.classic-card:nth-child(4n+3) { background-image: none; }
 
 /* Neater Image Container */
 .card-image-container {
