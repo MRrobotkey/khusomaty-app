@@ -1047,6 +1047,13 @@ a.hb-slide { cursor: pointer; }
 }
 .card .price-txt { font-size: 13px; }     /* «اكتشف المنتج في أمازون» مو سعر */
 
+/* مسافات ثابتة: الماركة والاسم والتقييم مع بعض، والفراغ الزايد فوق السعر */
+.card .product-info { justify-content: flex-start; }
+.card .card-brand { margin-bottom: 2px; }
+.card .product-title { margin-bottom: 3px; }
+.card .card-rating { margin: 0; }
+.card .price-container { margin-top: auto; padding-top: 4px; }
+
 /* زر تكبير الكروت بالهيدر */
 .header-top > .hdr-end { justify-self: end; gap: 0; }
 .size-btn { padding: 4px 6px; border: 1.5px solid var(--primary-color); border-radius: 10px; background: none; color: var(--primary-color); font-family: inherit; font-size: 12px; font-weight: 700; line-height: 1.5; cursor: pointer; }
