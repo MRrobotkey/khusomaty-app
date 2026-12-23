@@ -5,7 +5,7 @@
     <meta name="mitgo-verification" content="d216d846-f2a1-4f00-a980-ba3fa69bdd83" />
     <meta name="mitgo-verification" content="37c0badb-980e-49dc-bf4e-5d186bb8a773" />
       <meta name="mitgo-verification" content="ddbc7bc3-d37f-4dc8-ac3b-ad85cb61b53a" />
-    <script>try{document.documentElement.setAttribute('data-theme',localStorage.getItem('theme')||'light')}catch(e){}</script>
+    <script>try{document.documentElement.setAttribute('data-theme',localStorage.getItem('theme')||'light');if(localStorage.getItem('khz_cards')==='big')document.documentElement.setAttribute('data-cards','big')}catch(e){}</script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>خصومات الإلكترونيات | خصوماتي SA</title>
     <meta name="description" content="خصومات الإلكترونيات: 60 عرض بالسعر قبل وبعد الخصم من متاجر متعددة.">
@@ -42,7 +42,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="styles.css?v=70">
+    <link rel="stylesheet" href="styles.css?v=73">
 
     <!-- Firebase -->
     <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-app-compat.js"></script>
@@ -91,7 +91,10 @@
                     <span class="logo-sa">SA</span>
                 </div>
             </div>
-            <button onclick="toggleThemeBottom()" id="themeBtn" class="icon-btn" title="تغيير المظهر"><i class="fa-solid fa-moon" id="themeIcon"></i></button>
+            <div class="hdr-group hdr-end">
+                <button type="button" onclick="toggleCards()" class="size-btn" aria-label="تكبير أو تصغير الكروت"><span class="sz-up">تكبير</span><span class="sz-down">تصغير</span></button>
+                <button onclick="toggleThemeBottom()" id="themeBtn" class="icon-btn" title="تغيير المظهر"><i class="fa-solid fa-moon" id="themeIcon"></i></button>
+            </div>
         </div>
 
         <!-- Smart Search Bar -->
@@ -543,7 +546,7 @@
     <script src="foryou.js?v=7"></script>
     <script src="notifications.js?v=4"></script>
     <script src="account.js?v=4"></script>
-    <script src="script.js?v=94"></script>
+    <script src="script.js?v=95"></script>
     <script src="info.js?v=1"></script>
     <script>
         if ('serviceWorker' in navigator) {

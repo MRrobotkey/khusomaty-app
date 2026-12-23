@@ -1027,3 +1027,42 @@ a.hb-slide { cursor: pointer; }
 @media (min-width: 600px) and (min-height: 760px) { .watan-card { --u: 3.8px; } }
 @keyframes watanIn { from { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .watan { animation: none; } }
+
+/* السعر ونسبة الخصم أوضح بالكرت العادي (!important لأن مقاس النسبة مكتوب داخل الكرت نفسه) */
+.card .price-now { font-size: 17px; line-height: 1.35; }
+.card .price-container > div { flex-wrap: wrap; }
+.card .discount-badge { font-size: 12px !important; font-weight: 800; line-height: 1.4; }
+
+/* زر تكبير الكروت بالهيدر */
+.header-top > .hdr-end { justify-self: end; gap: 0; }
+.size-btn { padding: 4px 6px; border: 1.5px solid var(--primary-color); border-radius: 10px; background: none; color: var(--primary-color); font-family: inherit; font-size: 12px; font-weight: 700; line-height: 1.5; cursor: pointer; }
+.sz-down, [data-cards="big"] .sz-up { display: none; }
+[data-cards="big"] .sz-down { display: inline; }
+[data-cards="big"] .size-btn { background: var(--primary-color); color: var(--card-bg); }
+/* بالجوال: الزر جنب خانة البحث عشان ما يزاحم اسم الموقع */
+@media (max-width: 599px) {
+    .main-header .search-container { margin-inline-end: 48px; }
+    #searchInput:placeholder-shown { text-overflow: ellipsis; }
+    #searchInput::placeholder { font-size: 13px; }
+    .size-btn, [data-cards="big"] .size-btn { position: absolute; left: 16px; bottom: 20px; width: 46px; height: 51px; padding: 0; border: 0; background: none; color: var(--primary-color); font-size: 13px; }
+}
+
+/* الكروت المكبّرة: نفس التنسيق بخطوط وصور أكبر */
+[data-cards="big"] .grid-layout { grid-template-columns: repeat(auto-fill, minmax(135px, 1fr)); gap: 11px; }
+.deal-row .card { transition-property: transform, box-shadow; }     /* العرض يتغير فوراً عشان الصفحة ما تنزلق عند التكبير */
+[data-cards="big"] .deal-row .card { flex-basis: 149px; width: 149px; }
+[data-cards="big"] .card-image-container { height: 140px; }
+[data-cards="big"] .card .product-title { font-size: 16px; line-height: 1.45; -webkit-line-clamp: 3; }
+[data-cards="big"] .card .card-brand { font-size: 13px; }
+[data-cards="big"] .card .card-rating { font-size: 14px; }
+[data-cards="big"] .card .card-rating i { font-size: 13px; }
+[data-cards="big"] .card .price-now { font-size: 22px; }
+[data-cards="big"] .card .price-old { font-size: 15px; }
+[data-cards="big"] .card .discount-badge { font-size: 17px !important; padding: 1px 7px !important; }
+[data-cards="big"] .card .card-code { font-size: 14px; }
+[data-cards="big"] .card .store-badge > div { font-size: 11px; }
+@media (min-width: 600px) {
+    [data-cards="big"] .grid-layout { grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 18px; }
+    [data-cards="big"] .deal-row .card { flex-basis: 210px; width: 210px; }
+    [data-cards="big"] .card-image-container { height: 190px; }
+}

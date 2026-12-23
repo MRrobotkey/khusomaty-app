@@ -264,6 +264,17 @@ function toggleTheme() {
     localStorage.setItem('theme', newTheme);
 }
 
+// تكبير الكروت (اختياري): يحفظ الاختيار، ويبقي الكرت اللي قدام الزائر بمكانه
+function toggleCards() {
+    const root = document.documentElement, big = root.getAttribute('data-cards') !== 'big';
+    const card = [...document.querySelectorAll('.card')].find(c => c.getBoundingClientRect().top >= 150);
+    const top = card && card.getBoundingClientRect().top;
+    if (big) root.setAttribute('data-cards', 'big'); else root.removeAttribute('data-cards');
+    if (card && top < innerHeight && scrollY > 0) window.scrollBy(0, card.getBoundingClientRect().top - top);
+    try { localStorage.setItem('khz_cards', big ? 'big' : ''); } catch (e) {}
+    window.dispatchEvent(new Event('resize'));
+}
+
 function toggleThemeBottom() {
     toggleTheme();
     updateThemeIcon();
