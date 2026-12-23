@@ -1001,3 +1001,26 @@ a.hb-slide { cursor: pointer; }
 
 /* نص للقراء ومحركات البحث فقط */
 .vh { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+
+/* إعلان الوطن: بطاقة طولية، وزر الإغلاق برا الصورة داخل قصّة بزاويتها */
+.watan { position: fixed; inset: 0; z-index: 9000; box-sizing: border-box; display: flex; overflow-y: auto; padding: calc(12px + env(safe-area-inset-top)) 12px calc(12px + env(safe-area-inset-bottom)); background: rgba(3,9,6,.93); animation: watanIn .3s ease; transition: background .4s; }
+.watan.out { background: transparent; pointer-events: none; }
+.watan-card { --u: calc((100vw - 24px) / 100); position: relative; box-sizing: border-box; width: 100%; min-height: 100%; margin: auto; display: flex; flex-direction: column; text-align: center; }
+.watan-x { position: absolute; z-index: 1; top: 0; left: 0; width: 48px; height: 48px; border: 0; border-radius: 50%; background: #fff; color: #14261d; font-size: 20px; cursor: pointer; }
+.watan-x:hover { background: #e9eeeb; }
+.watan-x:focus-visible { outline: 3px solid #f0d692; outline-offset: 2px; }
+/* الصورة تلصق بأسفل المساحة، وعلى الشاشات القصيرة تبدأ من فوق عشان النخلة ما تدخل على الكلام */
+.watan-top { --cut: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='84' height='84'%3E%3Cpath d='M84 0H72A14 14 0 0 0 58 14V24A34 34 0 0 1 24 58H14A14 14 0 0 0 0 72V84H84Z'/%3E%3C/svg%3E") 0 0 / 84px 84px no-repeat, linear-gradient(#000 0 0) 83px 0 no-repeat, linear-gradient(#000 0 0) 0 83px no-repeat;
+             -webkit-mask: var(--cut); mask: var(--cut); border-radius: 0 24px 0 0; flex: 1; min-height: calc(var(--u) * 122); padding-top: calc(var(--u) * 9);
+             background: linear-gradient(rgba(4,28,20,.1), rgba(4,28,20,.1)), url('assets/banners/watan-bg.webp') 50% max(20px, 100%) / 100% auto no-repeat #09362a; }
+.watan-emblem { display: block; width: calc(var(--u) * 22); height: auto; margin: 0 auto; }
+.watan h2, .watan strong { display: block; font-family: 'Aref Ruqaa', 'Tajawal', serif; font-weight: 700; white-space: nowrap; }
+.watan h2 { margin: calc(var(--u) * 1.6) 0 0; font-size: calc(var(--u) * 19.2); line-height: 1.25; color: #fdf6e6; text-shadow: 0 2px 14px rgba(0,0,0,.35); }
+.watan strong { margin-top: calc(var(--u) * 1.6); font-size: calc(var(--u) * 8.3); line-height: 1.5; color: #f0c766; text-shadow: 0 1px 8px rgba(0,0,0,.4); }
+.watan-law { display: flex; align-items: center; gap: 18px; padding: 16px 24px 20px; border-radius: 0 0 24px 24px; background: #fff; color: #1d2f26; text-align: start; }
+.watan-law div { flex: none; padding-inline-end: 18px; border-inline-end: 1px solid #d8c9a4; text-align: center; font-size: 15px; font-weight: 700; line-height: 1.2; color: #0f4a31; }
+.watan-law b { display: block; font-size: 46px; line-height: 1; }
+.watan-law p { margin: 0; font-size: 17px; font-weight: 500; line-height: 1.6; text-wrap: balance; }
+@media (min-width: 600px) { .watan { padding: 20px; } .watan-card { --u: 4.1px; max-width: 410px; min-height: min(100%, 850px); } }
+@keyframes watanIn { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .watan { animation: none; } }

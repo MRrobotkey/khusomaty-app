@@ -1560,15 +1560,64 @@ if (/[?&]r=\d+/.test(location.search)) history.replaceState(null, '', location.p
     const place = () => { fit(); moveInd(Math.abs(track.scrollLeft) / (track.clientWidth || 1)); };
     window.addEventListener('resize', place);
     window.addEventListener('load', place);
-    timer = setInterval(() => { if (!document.hidden && onScreen && box.offsetParent !== null && Date.now() > idleUntil) go(cur + 1); }, 5000);
+    timer = setInterval(() => { if (!document.hidden && !document.querySelector('.watan') && onScreen && box.offsetParent !== null && Date.now() > idleUntil) go(cur + 1); }, 5000);
     place();
+})();
+
+// --- 🇸🇦 إعلان الوطن: يطلع مرة وحدة بعد شاشة البداية، ومع الإغلاق ينتقل لبانر الرئيسية (والضغط على البانر يفتحه) ---
+(function () {
+    const slide = document.getElementById('watanSlide');
+    if (!slide || window.PAGE_CATS) return;
+    const KEY = 'khz_watan3';
+    const font = document.createElement('link');     // خط الرقعة: حروف العناوين فقط
+    font.rel = 'stylesheet'; font.href = 'https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@700&display=swap&text=' + encodeURIComponent('بالغوا بالدفاع عن وطنكم فالأوطان لا تحيا إلا بأبنائها');
+    document.head.appendChild(font);
+    window.openWatan = () => {
+        if (document.querySelector('.watan')) return;
+        const back = document.activeElement, el = document.createElement('div');
+        el.className = 'watan';
+        el.innerHTML = `<div class="watan-card" role="dialog" aria-modal="true" aria-labelledby="watanTitle">
+            <button type="button" class="watan-x" aria-label="إغلاق"><i class="fa-solid fa-times"></i></button>
+            <div class="watan-top"><img class="watan-emblem" src="assets/banners/watan-emblem.svg" width="200" height="172" alt="سيفان ونخلة">
+            <h2 id="watanTitle">بالغوا بالدفاع<br>عن وطنكم</h2>
+            <strong>فالأوطان لا تحيا إلا بأبنائها</strong></div>
+            <div class="watan-law"><div>المادة<b>34</b></div><p>الدفاع عن العقيدة الإسلامية، والمجتمع، والوطن واجب على كل مواطن.</p></div>
+        </div>`;
+        const card = el.firstElementChild, x = card.querySelector('.watan-x');
+        const onKey = e => { if (e.key === 'Escape') close(); else if (e.key === 'Tab') { e.preventDefault(); x.focus(); } };
+        const close = () => {
+            document.removeEventListener('keydown', onKey);
+            try { localStorage.setItem(KEY, '1'); } catch (e) { /* التخزين ممنوع */ }
+            document.body.style.overflow = '';
+            el.classList.add('out');
+            const track = slide.parentNode;      // البانرات تتحرك تلقائياً: نرجعها لبانر الوطن ونوقفها شوي
+            track.scrollTo({ left: 0, behavior: 'instant' }); track.dispatchEvent(new Event('pointerdown'));
+            const a = card.getBoundingClientRect(), b = slide.getBoundingClientRect();
+            const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+            card.animate(still ? [{ opacity: 1 }, { opacity: 0 }] : [{ transform: 'none', opacity: 1 },
+                { transform: `translate(${b.left + b.width / 2 - a.left - a.width / 2}px, ${b.top + b.height / 2 - a.top - a.height / 2}px) scale(${b.width / a.width}, ${b.height / a.height})`, opacity: 0 }],
+                { duration: still ? 150 : 420, easing: 'cubic-bezier(.4,0,.2,1)', fill: 'forwards' });
+            setTimeout(() => { el.remove(); if (back && back.focus) back.focus({ preventScroll: true }); }, still ? 150 : 420);
+        };
+        x.addEventListener('click', close);
+        el.addEventListener('click', e => { if (e.target === el) close(); });
+        document.addEventListener('keydown', onKey);
+        document.body.style.overflow = 'hidden';
+        document.body.appendChild(el);
+        x.focus({ preventScroll: true });
+    };
+    let seen = null; try { seen = localStorage.getItem(KEY); } catch (e) { /* التخزين ممنوع */ }
+    if (seen || location.hash) return;     // شافه قبل، أو داخل من رابط لصفحة معينة
+    const bg = new Image(); bg.src = 'assets/banners/watan-bg.webp';     // ننتظر الصورة (3 ثواني كحد أقصى) عشان ما يطلع الإعلان بدونها
+    const ready = Promise.race([bg.decode().catch(() => {}), new Promise(r => setTimeout(r, 3000))]);
+    const wait = setInterval(() => { if (!document.getElementById('splash')) { clearInterval(wait); ready.then(window.openWatan); } }, 150);
 })();
 
 // --- ⬇️ السحب للأسفل للتحديث (مثل التطبيقات الكبيرة): يحدّث العروض بدون إعادة تحميل الصفحة ---
 (function () {
     const MAX = 110, GO = 80;
     let y0 = null, dy = 0, busy = false, ind = null;
-    const blocked = () => !!document.querySelector('.product-modal.active, .modal.active, .flt-sheet.open, .cat-overlay.open') || document.getElementById('maintenanceOverlay').style.display === 'flex';
+    const blocked = () => !!document.querySelector('.product-modal.active, .modal.active, .flt-sheet.open, .cat-overlay.open, .watan') || document.getElementById('maintenanceOverlay').style.display === 'flex';
     const make = () => { ind = document.createElement('div'); ind.className = 'ptr'; ind.innerHTML = '<i class="fa-solid fa-arrows-rotate"></i>'; document.body.appendChild(ind); };
     const place = (d, spin) => { if (!ind) make(); ind.style.transform = 'translate(-50%,' + (d - 50) + 'px)'; ind.style.opacity = Math.min(1, d / GO); ind.classList.toggle('spin', !!spin); ind.firstChild.style.transform = spin ? '' : 'rotate(' + (d * 3) + 'deg)'; };
     document.addEventListener('touchstart', e => { y0 = (!busy && window.scrollY <= 0 && e.touches.length === 1 && !blocked()) ? e.touches[0].clientY : null; dy = 0; }, { passive: true });
