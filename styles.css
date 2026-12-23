@@ -586,7 +586,7 @@ body::before {
 .fy-title { grid-column: 1 / -1; font-size: 17px; font-weight: 800; margin: 14px 4px 2px; }
 .fy-card { position: relative; min-width: 0; }
 .fy-card .card { height: 100%; box-sizing: border-box; }
-.fy-x { position: absolute; top: 71px; left: 9px; z-index: 5; width: 26px; height: 26px; border-radius: 50%; border: none; background: rgba(0,0,0,0.55); color: #fff; font-size: 17px; line-height: 1; cursor: pointer; opacity: .8; }
+.fy-x { position: absolute; top: 71px; left: 4px; z-index: 5; width: 26px; height: 26px; border-radius: 50%; border: none; background: rgba(0,0,0,0.55); color: #fff; font-size: 17px; line-height: 1; cursor: pointer; opacity: .8; }
 .fy-x:hover { opacity: 1; background: #e74c3c; }
 
 /* ===== نافذة التواصل والتقييم (تصميم جديد) ===== */
@@ -1039,6 +1039,14 @@ a.hb-slide { cursor: pointer; }
     [data-cards="big"] .card .discount-badge { padding: 7px 9px !important; }
 }
 
+/* القلب دايم ظاهر: اسم المتجر بسطر واحد، والطويل خطه أصغر بالكرت الصغير (3 بالصف) عشان ما يغطيه */
+.card .fav-btn { top: 5px; left: 5px; }
+.card .store-badge > div { padding-block: 4px; line-height: 1.2; white-space: nowrap; }
+@media (min-width: 369px) and (max-width: 599px) {
+    :root:not([data-cards="big"]) .grid-layout .store-badge.long > div { font-size: 7.5px; padding: 5px 3px; }
+}
+.card .price-txt { font-size: 13px; }     /* «اكتشف المنتج في أمازون» مو سعر */
+
 /* زر تكبير الكروت بالهيدر */
 .header-top > .hdr-end { justify-self: end; gap: 0; }
 .size-btn { padding: 4px 6px; border: 1.5px solid var(--primary-color); border-radius: 10px; background: none; color: var(--primary-color); font-family: inherit; font-size: 12px; font-weight: 700; line-height: 1.5; cursor: pointer; }
@@ -1064,6 +1072,7 @@ a.hb-slide { cursor: pointer; }
 [data-cards="big"] .card .card-rating { font-size: 14px; }
 [data-cards="big"] .card .card-rating i { font-size: 13px; }
 [data-cards="big"] .card .price-now { font-size: 22px; }
+[data-cards="big"] .card .price-txt { font-size: 17px; }
 [data-cards="big"] .card .price-old { font-size: 15px; }
 [data-cards="big"] .card .discount-badge { font-size: 17px !important; }
 [data-cards="big"] .card .card-code { font-size: 14px; }

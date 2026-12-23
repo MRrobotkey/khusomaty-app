@@ -544,7 +544,7 @@ function createCardHTML(item) {
             <button class="fav-btn ${favClass}" onclick="toggleFavorite(event, ${attr(item.id)})" id="fav-btn-${esc(item.id)}">
                 ${favIcon}
             </button>
-            <div class="store-badge">${storeBadge}</div>
+            <div class="store-badge${((window.appStoresMeta?.[item.store] || {}).label || item.store || '').length > 14 ? ' long' : ''}">${storeBadge}</div>
             
             <div class="card-image-container">
                 <img src="${esc(imgUrl)}" alt="صورة المنتج" loading="lazy">
@@ -555,7 +555,7 @@ function createCardHTML(item) {
                 <div class="product-title">${esc(item.name)}</div>
                 ${Number(item.rating) > 0 ? `<div class="card-rating" aria-label="التقييم ${esc(Number(item.rating).toFixed(1))}"><i class="fa-solid fa-star"></i> ${esc(Number(item.rating).toFixed(1))}${Number(item.reviews_count) > 0 ? ` <span>(${esc(fmtCount(item.reviews_count))})</span>` : ''}</div>` : ''}
                 <div class="price-container">
-                    ${displayPriceNow ? `<span class="price-now">${esc(displayPriceNow)}</span>` : ''}
+                    ${displayPriceNow ? `<span class="price-now${item.price_now ? '' : ' price-txt'}">${esc(displayPriceNow)}</span>` : ''}
                     ${displayPriceBefore && displayPriceBefore !== "0" && displayPriceBefore !== "0.0" ? `
                         <div style="display:flex; align-items:center; gap:5px;">
                             <span class="price-old">${esc(displayPriceBefore)}</span>
