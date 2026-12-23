@@ -586,8 +586,6 @@ body::before {
 .fy-title { grid-column: 1 / -1; font-size: 17px; font-weight: 800; margin: 14px 4px 2px; }
 .fy-card { position: relative; min-width: 0; }
 .fy-card .card { height: 100%; box-sizing: border-box; }
-.fy-x { position: absolute; top: 71px; left: 4px; z-index: 5; width: 26px; height: 26px; border-radius: 50%; border: none; background: rgba(0,0,0,0.55); color: #fff; font-size: 17px; line-height: 1; cursor: pointer; opacity: .8; }
-.fy-x:hover { opacity: 1; background: #e74c3c; }
 
 /* ===== نافذة التواصل والتقييم (تصميم جديد) ===== */
 .support-sheet {
@@ -1057,7 +1055,6 @@ a.hb-slide { cursor: pointer; }
 /* الكمبيوتر: صورة أكبر، والجوال ووضع التكبير ما يتغيرون */
 @media (min-width: 1024px) {
     :root:not([data-cards="big"]) .grid-layout .card-image-container { height: 140px; }
-    :root:not([data-cards="big"]) .fy-x { top: 121px; }
 }
 
 /* زر تكبير الكروت بالهيدر */
@@ -1079,7 +1076,6 @@ a.hb-slide { cursor: pointer; }
 .deal-row .card { transition-property: transform, box-shadow; }     /* العرض يتغير فوراً عشان الصفحة ما تنزلق عند التكبير */
 [data-cards="big"] .deal-row .card { flex-basis: 149px; width: 149px; }
 [data-cards="big"] .card-image-container { height: 140px; }
-[data-cards="big"] .fy-x { top: 121px; }
 [data-cards="big"] .card .product-title { font-size: 16px; line-height: 1.45; -webkit-line-clamp: 3; }
 [data-cards="big"] .card .card-brand { font-size: 13px; }
 [data-cards="big"] .card .card-rating { font-size: 14px; }
@@ -1094,5 +1090,4 @@ a.hb-slide { cursor: pointer; }
     [data-cards="big"] .grid-layout { grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 18px; }
     [data-cards="big"] .deal-row .card { flex-basis: 210px; width: 210px; }
     [data-cards="big"] .card-image-container { height: 190px; }
-    [data-cards="big"] .fy-x { top: 171px; }
 }

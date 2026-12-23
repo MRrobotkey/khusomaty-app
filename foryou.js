@@ -314,20 +314,13 @@ function showForYouView() {
     box.innerHTML = `<div class="fy-bar"><span>${esc(hint)}</span><button class="fy-refresh" onclick="fyRefresh()"><i class="fa-solid fa-rotate"></i> تحديث</button></div>` +
         (res.sections.length ? res.sections.map(sec => `
             <div class="fy-title">${esc(sec.title)}</div>
-            ${sec.items.map(d => `<div class="fy-card">${createCardHTML(d)}<button class="fy-x" title="لا يهمني" aria-label="لا يهمني" onclick="fyDismiss(event, ${attr(d.id)})">×</button></div>`).join('')}`).join('')
+            ${sec.items.map(d => `<div class="fy-card">${createCardHTML(d)}</div>`).join('')}`).join('')
             : '<div style="grid-column:1/-1; text-align:center; padding:50px;">لا توجد عروض حالياً.</div>');
     const inlineCats = document.getElementById('inlineSubCategories');
     if (inlineCats) inlineCats.style.display = 'none';
     fyMarkSeen(res.sections.flatMap(s => s.items.map(d => d.id)));
 }
 window.fyRefresh = function () { fyShuffle++; showForYouView(); window.scrollTo({ top: 0, behavior: 'smooth' }); };
-window.fyDismiss = function (e, id) {
-    e.stopPropagation();
-    const dismissed = lsGet('fy_dismissed', {}); dismissed[id] = Date.now(); lsSet('fy_dismissed', dismissed);
-    trackInteraction(allDeals.find(d => d.id === id), -2);   // "لا يهمني": نخفف اهتمامه بهذا النوع والماركة
-    const wrap = e.currentTarget.closest('.fy-card');
-    if (wrap) { wrap.style.transition = 'opacity .25s'; wrap.style.opacity = '0'; setTimeout(() => wrap.remove(), 250); }
-};
 
 // تحديث العروض تلقائياً كل 15 دقيقة (لو الصفحة مفتوحة): البوتات تحدّث الأسعار والمنتجات
 async function refreshDealsSilently() {
