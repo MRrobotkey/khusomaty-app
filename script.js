@@ -359,7 +359,6 @@ function toggleFavoritesView() {
     let favItems = poolWithGames().filter(d => userFavorites.has(d.id));
     showProductsView('مفضلتي');
     renderGrid(favItems);
-    document.querySelector('.filter-btn').style.display = 'none';
     const inlineCats = document.getElementById('inlineSubCategories');
     if(inlineCats) inlineCats.style.display = 'none';
 }
