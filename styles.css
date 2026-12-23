@@ -808,6 +808,9 @@ input:focus-visible, textarea:focus-visible, select:focus-visible { outline-offs
 .tile:hover { border-color: var(--tile-color, var(--primary-color)); transform: translateY(-2px); }
 .store-tile { width: 84px; height: auto; padding: 0; border: 0; background: none; font-size: 13px; gap: 8px; user-select: none; -webkit-user-drag: none; }
 .store-tile:hover { transform: none; }
+/* اسم المتجر بسطر واحد دايم عشان الدوائر تبقى على خط واحد، والطويل خطه أصغر */
+.store-tile > span:last-child { white-space: nowrap; line-height: 20px; }
+.store-tile.long > span:last-child { font-size: 10px; }
 .store-tile .tile-logo { width: 76px; height: 76px; border-radius: 50%; overflow: hidden; background: var(--card-bg); border: 2px solid var(--card-border); font-size: 34px; padding: 10px; box-sizing: border-box; transition: .2s; }
 .store-tile:hover .tile-logo { border-color: var(--primary-color); transform: translateY(-2px); }
 .store-tile .tile-logo img { pointer-events: none; }

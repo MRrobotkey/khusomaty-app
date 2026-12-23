@@ -661,7 +661,7 @@ function renderHomeStores() {
         .map(id => {
             const meta = window.appStoresMeta[id];
             const label = meta.label || id;
-            return `<button type="button" class="tile store-tile" onclick="openStorePage(${attr(id)})" aria-label="${esc(label)}"><span class="tile-logo">${storeLogoHtml(id, label, meta)}</span><span>${esc(label)}</span></button>`;
+            return `<button type="button" class="tile store-tile${label.length > 14 ? ' long' : ''}" onclick="openStorePage(${attr(id)})" aria-label="${esc(label)}"><span class="tile-logo">${storeLogoHtml(id, label, meta)}</span><span>${esc(label)}</span></button>`;
         }).join('');
 }
 
