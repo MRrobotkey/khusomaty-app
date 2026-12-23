@@ -55,25 +55,30 @@
         #splash { position: fixed; inset: 0; z-index: 20000; display: flex; flex-direction: column; align-items: center; justify-content: center;
                   background: var(--bg-color, #f9f9f9); cursor: pointer; transition: opacity .35s ease; -webkit-tap-highlight-color: transparent; }
         #splash.hide { opacity: 0; pointer-events: none; }
-        #splash .splash-logo { display: block; animation: splashPulse 1.4s ease-in-out infinite; }
-        #splash .splash-word { position: relative; display: inline-block; padding-top: 4px; }
-        #splash .splash-name { font-family: 'Amiri', 'Tajawal', serif; font-size: 62px; font-weight: 700; color: var(--text-color, #111); line-height: 1.2; }
-        #splash .splash-sa { position: absolute; top: -10px; left: -4px; font-size: 17px; font-weight: 900; color: var(--sa-color, #2ecc71); letter-spacing: .5px; }
+        #splash .splash-word { position: relative; }
+        #splash .splash-name { display: block; width: 192px; height: 79px; }
+        #splash .splash-name text { font: 700 200px 'Amiri', 'Tajawal', serif; fill: var(--text-color, #111); }
+        #splash mask path { fill: none; stroke: #fff; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1 2; animation: splashWrite linear backwards; }
+        #splash .splash-sa { position: absolute; top: -14px; left: -4px; font-size: 17px; font-weight: 900; line-height: 1; color: var(--sa-color, #2ecc71); letter-spacing: .5px; animation: splashSa .2s ease 1.9s backwards; }
         #splash .splash-hint { margin-top: 28px; font-size: 12px; color: var(--text-muted, #888); opacity: 0; animation: splashHint .4s ease 1s forwards; }
-        @keyframes splashPulse { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.12); opacity: .65; } }
+        @keyframes splashWrite { 0% { stroke-dashoffset: 1.01; opacity: 0; } 1% { opacity: 1; } }
+        @keyframes splashSa { from { opacity: 0; } }
         @keyframes splashHint { to { opacity: 1; } }
-        @media (prefers-reduced-motion: reduce) { #splash .splash-logo { animation: none; } }
+        @media (prefers-reduced-motion: reduce) { #splash mask path, #splash .splash-sa { animation: none; } }
     </style>
 </head>
 <body>
-    <!-- Intro: اسم التطبيق بنبض خفيف، اضغط على الشاشة للتخطي -->
+    <!-- Intro: اسم التطبيق ينكتب كأنه بخط اليد (القناع يكشف الحروف على مسار القلم)، اضغط على الشاشة للتخطي -->
     <div id="splash" role="presentation">
-        <div class="splash-logo"><span class="splash-word"><span class="splash-name">خصوماتي</span><span class="splash-sa">SA</span></span></div>
+        <div class="splash-word">
+            <svg class="splash-name" viewBox="10 25 620 255" role="img" aria-label="خصوماتي"><mask id="splashPen" maskUnits="userSpaceOnUse" x="0" y="0" width="640" height="300"><path d="M507 132C511 123 518 124 527 127C555 136 580 146 604 147C575 148 545 160 525 166C500 173 475 172 455 170C435 169 418 172 404 168C420 146 445 120 465 122C482 126 484 146 466 154C446 164 425 171 403 171L391 190L389 170L377 153L366 170L350 170C349 150 342 142 334 143C320 145 316 168 330 172L345 173C343 200 320 222 296 229L272 221" stroke-width="35" pathLength="1" style="animation-delay:0.0s;animation-duration:0.75s"/><path d="M557 87h.1" stroke-width="40" pathLength="1" style="animation-delay:0.78s;animation-duration:0.06s"/><path d="M228 152C236 138 242 124 252 124C264 128 266 145 265 155L256 163L236 153C226 162 220 171 203 171C186 170 182 158 181 140C180 100 177 70 174 40" stroke-width="35" pathLength="1" style="animation-delay:0.9s;animation-duration:0.37s"/><path d="M123 92C124 108 137 118 133 135C130 150 112 154 98 163L115 160C132 158 142 164 140 176C130 195 100 212 68 213C42 212 28 198 28 175C28 160 34 148 43 138" stroke-width="35" pathLength="1" style="animation-delay:1.32s;animation-duration:0.4s"/><path d="M129 50L104 54" stroke-width="40" pathLength="1" style="animation-delay:1.76s;animation-duration:0.08s"/><path d="M95 253L70 257" stroke-width="40" pathLength="1" style="animation-delay:1.87s;animation-duration:0.08s"/></mask>
+            <text x="320" y="180" text-anchor="middle" direction="rtl" mask="url(#splashPen)">خصوماتي</text></svg><span class="splash-sa">SA</span>
+        </div>
         <div class="splash-hint">اضغط للتخطي</div>
     </div>
     <script>
         (function () {
-            var s = document.getElementById('splash'), done = false;
+            var s = document.getElementById('splash'), done = false, start = Date.now();
             // رجعت للتطبيق بعد غياب قصير (أقل من 30 دقيقة) والمنتجات محفوظة بالجهاز: نتخطى الإنترو ونعرض المحفوظ فوراً
             var STAMP = 'khz_seen';
             try {
@@ -82,12 +87,13 @@
                 document.addEventListener('visibilitychange', function () { if (document.hidden) localStorage.setItem(STAMP, String(Date.now())); });
                 window.addEventListener('pagehide', function () { localStorage.setItem(STAMP, String(Date.now())); });
             } catch (e) { /* التخزين ممنوع: نعرض الإنترو عادي */ }
-            window.hideSplash = function () {
+            function close() {
                 if (done) return; done = true;
                 s.classList.add('hide');
                 setTimeout(function () { if (s.parentNode) s.parentNode.removeChild(s); }, 400);
-            };
-            s.addEventListener('click', window.hideSplash);
+            }
+            window.hideSplash = function () { setTimeout(close, Math.max(0, 2250 - (Date.now() - start))); };   // ما نخفيه قبل ما تكمل الكتابة
+            s.addEventListener('click', close);
             setTimeout(window.hideSplash, 6000); // أمان: لا يعلق إذا تعذر تحميل البيانات
         })();
     </script>
