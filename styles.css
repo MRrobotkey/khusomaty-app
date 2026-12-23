@@ -488,19 +488,19 @@ body::before {
     background: var(--bg-color);
     border-top: 1px solid var(--card-border);
     display: flex;
-    justify-content: space-around;
-    align-items: center;
+    align-items: stretch;
     z-index: 1000;
     padding-bottom: env(safe-area-inset-bottom);
     box-shadow: 0 -5px 15px rgba(0,0,0,0.05);
 }
 .nav-item {
+    flex: 1; padding: 0;   /* كل الزر ينضغط، مو الأيقونة بس */
     background: none; border: none; color: var(--text-gray);
     display: flex; flex-direction: column; align-items: center; justify-content: center;
-    font-size: 12px; gap: 5px; cursor: pointer; transition: 0.3s;
+    font-size: 13px; line-height: 18px; gap: 3px; cursor: pointer; transition: 0.3s;
     font-weight: bold;
 }
-.nav-item i { font-size: 20px; }
+.nav-item i { font-size: 22px; line-height: 24px; }
 .nav-item.active { color: var(--primary-color); }
 
 /* ================= RESPONSIVE DESIGN (TABLETS & DESKTOPS) ================= */
@@ -827,7 +827,7 @@ input:focus-visible, textarea:focus-visible, select:focus-visible { outline-offs
 #storeCatsStrip, #storeSubsStrip { margin-bottom: 12px; }
 .card-brand { font-size: 10px; font-weight: 700; color: var(--primary-color); margin: 0 0 3px 0; opacity: .85; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .cards-sentinel { grid-column: 1 / -1; height: 1px; }
-.nav-50 { display: inline-flex; align-items: center; justify-content: center; min-width: 30px; height: 22px; padding: 0 5px; border-radius: 7px; border: 2px solid currentColor; font-size: 12px; font-weight: 900; line-height: 1; letter-spacing: -.3px; }
+.nav-50 { display: inline-flex; align-items: center; justify-content: center; min-width: 30px; height: 24px; box-sizing: border-box; padding: 0 5px; border-radius: 7px; border: 2px solid currentColor; font-size: 12px; font-weight: 900; line-height: 1; letter-spacing: -.3px; }
 
 
 /* ===== كوبون المتجر داخل صفحة المنتج: الضغط ينسخ ===== */
@@ -1090,6 +1090,9 @@ a.hb-slide { cursor: pointer; }
 [data-cards="big"] .card .discount-badge { font-size: 17px !important; }
 [data-cards="big"] .card .card-code { font-size: 14px; }
 [data-cards="big"] .card .store-badge > div { font-size: 11px; }
+[data-cards="big"] .nav-item { font-size: 15px; line-height: 21px; }
+[data-cards="big"] .nav-item i { font-size: 25px; line-height: 27px; }
+[data-cards="big"] .nav-50 { height: 27px; font-size: 14px; }
 @media (min-width: 600px) {
     [data-cards="big"] .grid-layout { grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 18px; }
     [data-cards="big"] .deal-row .card { flex-basis: 210px; width: 210px; }
