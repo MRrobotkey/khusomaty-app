@@ -1576,7 +1576,7 @@ if (/[?&]r=\d+/.test(location.search)) history.replaceState(null, '', location.p
         if (document.querySelector('.watan')) return;
         const back = document.activeElement, el = document.createElement('div');
         el.className = 'watan';
-        el.innerHTML = `<div class="watan-card" role="dialog" aria-modal="true" aria-labelledby="watanTitle">
+        el.innerHTML = `<div class="watan-card" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="watanTitle">
             <button type="button" class="watan-x" aria-label="إغلاق"><i class="fa-solid fa-times"></i></button>
             <div class="watan-top"><img class="watan-emblem" src="assets/banners/watan-emblem.svg" width="200" height="172" alt="سيفان ونخلة">
             <h2 id="watanTitle">بالغوا بالدفاع<br>عن وطنكم</h2>
@@ -1604,7 +1604,7 @@ if (/[?&]r=\d+/.test(location.search)) history.replaceState(null, '', location.p
         document.addEventListener('keydown', onKey);
         document.body.style.overflow = 'hidden';
         document.body.appendChild(el);
-        x.focus({ preventScroll: true });
+        card.focus({ preventScroll: true });     // التركيز على البطاقة مو الزر، عشان حلقة × ما تطلع إلا مع الكيبورد
     };
     let seen = null; try { seen = localStorage.getItem(KEY); } catch (e) { /* التخزين ممنوع */ }
     if (seen || location.hash) return;     // شافه قبل، أو داخل من رابط لصفحة معينة
