@@ -1054,6 +1054,12 @@ a.hb-slide { cursor: pointer; }
 .card .card-rating { margin: 0; }
 .card .price-container { margin-top: auto; padding-top: 4px; }
 
+/* الكمبيوتر: صورة أكبر، والجوال ووضع التكبير ما يتغيرون */
+@media (min-width: 1024px) {
+    :root:not([data-cards="big"]) .grid-layout .card-image-container { height: 140px; }
+    :root:not([data-cards="big"]) .fy-x { top: 121px; }
+}
+
 /* زر تكبير الكروت بالهيدر */
 .header-top > .hdr-end { justify-self: end; gap: 0; }
 .size-btn { padding: 4px 6px; border: 1.5px solid var(--primary-color); border-radius: 10px; background: none; color: var(--primary-color); font-family: inherit; font-size: 12px; font-weight: 700; line-height: 1.5; cursor: pointer; }
