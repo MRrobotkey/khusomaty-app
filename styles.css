@@ -305,10 +305,11 @@ body::before {
 .card:hover { transform: translateY(-3px); box-shadow: 0 8px 20px rgba(0,0,0,0.1); }
 /* كروت المنتجات ملطخة بضربات فرشاة خضراء، وتتنوع من كرت لكرت */
 /* كروت المنتجات بيضاء وعليها ضربات فرشاة خضراء ورذاذ، عشوائية: 3 أشكال وكرت من كل 4 يبقى نظيف */
-.card.classic-card { background-repeat: no-repeat; background-size: cover; background-position: center; }
-.card.classic-card:nth-child(3n+1) { background-image: url('brush-card-1.svg?v=5'); }
-.card.classic-card:nth-child(3n+2) { background-image: url('brush-card-2.svg?v=5'); }
-.card.classic-card:nth-child(3n) { background-image: url('brush-card-3.svg?v=5'); }
+/* --veil يخفي الفرشاة ورا الاسم والسعر، فتبقى حول الصورة بس */
+.card.classic-card { --veil: linear-gradient(transparent 26%, var(--card-bg) 46%); background-repeat: no-repeat; background-size: cover; background-position: center; }
+.card.classic-card:nth-child(3n+1) { background-image: var(--veil), url('brush-card-1.svg?v=5'); }
+.card.classic-card:nth-child(3n+2) { background-image: var(--veil), url('brush-card-2.svg?v=5'); }
+.card.classic-card:nth-child(3n) { background-image: var(--veil), url('brush-card-3.svg?v=5'); }
 .card.classic-card:nth-child(4n+3) { background-image: none; }
 
 /* Neater Image Container */
