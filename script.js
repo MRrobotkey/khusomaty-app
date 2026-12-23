@@ -1577,7 +1577,7 @@ if (/[?&]r=\d+/.test(location.search)) history.replaceState(null, '', location.p
         const back = document.activeElement, el = document.createElement('div');
         el.className = 'watan';
         el.innerHTML = `<div class="watan-card" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="watanTitle">
-            <button type="button" class="watan-x" aria-label="إغلاق"><i class="fa-solid fa-times"></i></button>
+            <button type="button" class="watan-x" aria-label="إغلاق"><svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><path d="M1 1l10 10M11 1L1 11"/></svg></button>
             <div class="watan-top"><img class="watan-emblem" src="assets/banners/watan-emblem.svg" width="200" height="172" alt="سيفان ونخلة">
             <h2 id="watanTitle">بالغوا بالدفاع<br>عن وطنكم</h2>
             <strong>فالأوطان لا تحيا إلا بأبنائها</strong></div>

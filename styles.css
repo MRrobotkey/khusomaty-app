@@ -1006,11 +1006,13 @@ a.hb-slide { cursor: pointer; }
 .watan { position: fixed; inset: 0; z-index: 9000; box-sizing: border-box; display: flex; overflow-y: auto; padding: calc(12px + env(safe-area-inset-top)) 12px calc(12px + env(safe-area-inset-bottom)); background: rgba(3,9,6,.78); animation: watanIn .3s ease; transition: background .4s; }
 .watan.out { background: transparent; pointer-events: none; }
 .watan-card { --u: 3px; outline: 0; position: relative; box-sizing: border-box; width: calc(var(--u) * 100); margin: auto; display: flex; flex-direction: column; text-align: center; }
-.watan-x { position: absolute; z-index: 1; top: 0; left: 0; width: 48px; height: 48px; border: 0; border-radius: 50%; background: #fff; color: #14261d; font-size: 20px; cursor: pointer; }
+.watan-x { position: absolute; z-index: 1; top: 0; left: 0; width: 34px; height: 34px; padding: 0; display: grid; place-items: center; border: 0; border-radius: 50%; background: #fff; cursor: pointer; }
+.watan-x::after { content: ''; position: absolute; inset: -6px; }     /* مساحة لمس أكبر من الدائرة */
+.watan-x svg { display: block; fill: none; stroke: #14261d; stroke-width: 1.8; stroke-linecap: round; }
 .watan-x:hover { background: #e9eeeb; }
 .watan-x:focus-visible { outline: 3px solid #f0d692; outline-offset: 2px; }
 /* الصورة تلصق بأسفل المساحة، وعلى الشاشات القصيرة تبدأ من فوق عشان النخلة ما تدخل على الكلام */
-.watan-top { --cut: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='84' height='84'%3E%3Cpath d='M84 0H72A14 14 0 0 0 58 14V24A34 34 0 0 1 24 58H14A14 14 0 0 0 0 72V84H84Z'/%3E%3C/svg%3E") 0 0 / 84px 84px no-repeat, linear-gradient(#000 0 0) 83px 0 no-repeat, linear-gradient(#000 0 0) 0 83px no-repeat;
+.watan-top { --cut: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='60'%3E%3Cpath d='M60 0H54A12 12 0 0 0 42 12V17A25 25 0 0 1 17 42H12A12 12 0 0 0 0 54V60H60Z'/%3E%3C/svg%3E") 0 0 / 60px 60px no-repeat, linear-gradient(#000 0 0) 59px 0 no-repeat, linear-gradient(#000 0 0) 0 59px no-repeat;
              -webkit-mask: var(--cut); mask: var(--cut); border-radius: 0 24px 0 0; flex: 1; min-height: calc(var(--u) * 150); padding-top: calc(var(--u) * 9);
              background: linear-gradient(rgba(4,28,20,.1), rgba(4,28,20,.1)), url('assets/banners/watan-bg.webp') 50% max(20px, 100%) / 100% auto no-repeat #09362a; }
 .watan-emblem { display: block; width: calc(var(--u) * 22); height: auto; margin: 0 auto; }
