@@ -102,6 +102,8 @@ function itemImg(item) {
     if (imageHidden(item)) return storeImg(item.store);
     return safeUrl(item.image_url || item.image || '') || NO_IMG;
 }
+// صورة الكرت: 400 تكفيه، والأكبر يثقل التمرير. لا تنزل عن 400: نون يرجّع الأصل الكبير مع 300
+const cardImg = (url) => url.replace(/([?&]width=)(\d+)/, (m, k, w) => w > 400 ? k + 400 : m);
 // الخصم: البوتات تخزنه في discount_percentage والمنتجات اليدوية في disc_percent
 function getDisc(item) {
     return parseInt(item.discount_percentage ?? item.disc_percent) || 0;
@@ -547,7 +549,7 @@ function createCardHTML(item) {
             <div class="store-badge${((window.appStoresMeta?.[item.store] || {}).label || item.store || '').length > 14 ? ' long' : ''}">${storeBadge}</div>
             
             <div class="card-image-container">
-                <img src="${esc(imgUrl)}" alt="صورة المنتج" loading="lazy">
+                <img src="${esc(cardImg(imgUrl))}" alt="صورة المنتج" loading="lazy" decoding="async">
             </div>
             
             <div class="product-info">
